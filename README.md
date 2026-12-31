@@ -1,10 +1,10 @@
 # GeoLine
 
-[**Open the live world clock**](https://geoline.erik.build/)
+[**Open the live world clock**](https://geoline.app/)
 
 GeoLine is a world clock for the ham shack. Follow the gray line, track amateur satellites and see where to point your antenna. All calculations run on your device.
 
-[![GeoLine showing the gray line and amateur satellite positions on a live world map](docs/clock.jpg)](https://geoline.erik.build/)
+[![GeoLine showing the gray line and amateur satellite positions on a live world map](docs/clock.jpg)](https://geoline.app/)
 
 ## Set up your station
 
@@ -81,7 +81,7 @@ The native TV app uses SwiftUI and Metal. JavaScriptCore runs the same local ast
 
 ## Development
 
-The web app is static. GitHub Pages serves the repository root on `main` at [geoline.erik.build](https://geoline.erik.build/). The committed assets are ready to use.
+The web app is static. GitHub Pages serves the repository root on `main` at [geoline.app](https://geoline.app/). The committed assets are ready to use.
 
 ```sh
 npm ci
