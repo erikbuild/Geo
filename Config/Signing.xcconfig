@@ -1,0 +1,2 @@
+// Share one team across the phone, TV and test targets without committing it.
+#include? "Signing.local.xcconfig"

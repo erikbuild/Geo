@@ -1,0 +1,99 @@
+name: GeoLine
+options:
+  deploymentTarget:
+    iOS: '17.0'
+    tvOS: '17.0'
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    GENERATE_INFOPLIST_FILE: YES
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: '1.0'
+    CODE_SIGN_STYLE: Automatic
+targetTemplates:
+  Clock:
+    type: application
+    sources:
+      - path: assets
+        type: folder
+        buildPhase: resources
+      - path: src
+        type: folder
+        buildPhase: resources
+      - path: CREDITS.md
+        buildPhase: resources
+    settings:
+      base:
+        INFOPLIST_KEY_CFBundleDisplayName: GeoLine
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  GeoLine:
+    templates: [Clock]
+    platform: iOS
+    sources:
+      - iOS/App
+      - iOS/Assets.xcassets
+      - path: index.html
+        buildPhase: resources
+      - path: style.css
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoLine
+        TARGETED_DEVICE_FAMILY: '1'
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+  GeoLineUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [iOS/UITests]
+    dependencies:
+      - target: GeoLine
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoLine.uitests
+        TARGETED_DEVICE_FAMILY: '1'
+        TEST_TARGET_NAME: GeoLine
+  GeoLineTV:
+    templates: [Clock]
+    platform: tvOS
+    sources:
+      - tvOS/App
+      - tvOS/Assets.xcassets
+      - path: tvOS/Engine.js
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoLineTV
+        ASSETCATALOG_COMPILER_APPICON_NAME: App Icon & Top Shelf Image
+  GeoLineTVUITests:
+    type: bundle.ui-testing
+    platform: tvOS
+    sources: [tvOS/UITests]
+    dependencies:
+      - target: GeoLineTV
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoLineTV.uitests
+        TEST_TARGET_NAME: GeoLineTV
+schemes:
+  GeoLine:
+    build:
+      targets:
+        GeoLine: all
+        GeoLineUITests: [test]
+    test:
+      targets: [GeoLineUITests]
+  GeoLineTV:
+    build:
+      targets:
+        GeoLineTV: all
+        GeoLineTVUITests: [test]
+    test:
+      targets: [GeoLineTVUITests]

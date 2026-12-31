@@ -66,11 +66,23 @@ The build produces a locally signed app for your Mac's architecture, targeting m
 
 The View menu includes **Keep Display Awake** and **Always on Top**. Both are opt-in. GeoLine releases its display wake request when you close, hide or minimize the clock.
 
-### Apple TV
+### iPhone and Apple TV
+
+Open [GeoLine.xcodeproj](GeoLine.xcodeproj) in Xcode. Choose **GeoLine** for iPhone or **GeoLineTV** for Apple TV, select a simulator or paired device and press **Run**. Both apps require OS version 17 or newer. Install the matching simulator runtime and Metal Toolchain from Xcode’s Components settings if needed.
+
+To run on your own devices, add your Apple account in Xcode and [pair each device](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub). Enable Developer Mode on the iPhone when prompted. Both targets use automatic signing. To set one team for both, create a local `Config/Signing.local.xcconfig` file with the following line, replacing the example with your [Team ID](https://developer.apple.com/help/glossary/team-id).
+
+```xcconfig
+DEVELOPMENT_TEAM = ABCDE12345
+```
+
+Git ignores this file. Xcode manages development certificates and provisioning profiles. Leave the team unset for simulator-only builds.
+
+The iPhone app runs the bundled clock in WebKit. Rotate to landscape for a wider map, pinch to zoom and tap **Ham satellites** to inspect a pass. The map, clocks and calculations work offline. The full-screen control hides the system overlays.
+
+#### Apple TV controls
 
 ![GeoLine on Apple TV with the gray line, satellites and six city clocks](docs/apple-tv.jpg)
-
-Open [tvOS/GeoLine.xcodeproj](tvOS/GeoLine.xcodeproj) in Xcode. Choose the **GeoLineTV** scheme, select an Apple TV simulator and press **Run**. The app targets tvOS 17 or newer. Install the tvOS runtime and Metal Toolchain from Xcode’s Components settings if needed. To run on your own Apple TV, pair it with Xcode, select your development team under **Signing & Capabilities** and choose the paired device as the destination.
 
 * Use the Siri Remote clickpad to move between **Satellites**, **Controls** and the six city clocks. Select a city for its local sunrise, sunset and antenna heading, or replace the clock with another city.
 * **Controls → Home station** accepts a city, Maidenhead grid or coordinates. **Map layers** includes the gray line, Maidenhead fields, Follow the Sun and the beacon schedule. **Keep display awake** is off by default.
@@ -93,7 +105,7 @@ The UI suite uses an installed copy of Google Chrome. It checks the live clock, 
 
 Run `npm run sgp4` to rebuild the bundled orbital calculations. To replace the offline snapshot, download the [CelesTrak amateur CSV](https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=csv) and run `npm run orbits -- path/to/amateur.csv`. The file’s modification time records when it was fetched.
 
-The checked-in TV project and artwork are ready to use. After changing [the project specification](tvOS/project.yml), run `cd tvOS && xcodegen generate` with XcodeGen. Run `node scripts/tv-assets.cjs` from the repository root to regenerate the layered icon and Top Shelf artwork. Run **Product → Test** in Xcode for the Siri Remote UI tests.
+The checked-in Xcode project and artwork are ready to use. After changing [the project specification](project.yml), run `xcodegen generate` from the repository root. Use `node scripts/icon.cjs --ios` to regenerate the iPhone icon and `node scripts/tv-assets.cjs` for the layered TV icon and Top Shelf artwork. Run **Product → Test** in either simulator scheme for the touch or Siri Remote UI tests.
 
 The optional `npm run assets` task downloads NASA rasters and the GeoNames city extract using curl, then regenerates the display textures, borders, city index and bundled dependencies. It requires unzip and caches downloads in `.cache/`. The GeoNames extract changes over time.
 
