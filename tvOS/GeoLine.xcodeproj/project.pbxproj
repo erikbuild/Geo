@@ -1,0 +1,448 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		21512A3081A54E51A935B210 /* Engine.js in Resources */ = {isa = PBXBuildFile; fileRef = EF84F50D7CE471A55E6D1E15 /* Engine.js */; };
+		448670309512FD44CB066256 /* Twilight.metal in Sources */ = {isa = PBXBuildFile; fileRef = BC551FF62BBCACA3D372DA90 /* Twilight.metal */; };
+		7D5710B23E7EF1101A94C933 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = A2B90077713AD0A72BFB7B4E /* assets */; };
+		7F2850B3FE281C32BFA7C9F3 /* RemotePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD712EEC8C85CD1D13A4C93E /* RemotePanel.swift */; };
+		A68E31227F3A7F3DC62C46C4 /* src in Resources */ = {isa = PBXBuildFile; fileRef = 7DD878D7F42C36B05FC4E903 /* src */; };
+		B478FAE9FCD79B4ACE2DCFDA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 85775D5C21F95B2682654F80 /* Assets.xcassets */; };
+		C76549B04AB3AAE34C2D8335 /* GeoLineTVUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA61EF7D73FC0A7429FD721 /* GeoLineTVUITests.swift */; };
+		CBF3FECEC989C903E165F008 /* Earth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17D2E3C0E3677F33784E6567 /* Earth.swift */; };
+		EC6B495FB3DD0C8EFFA2DF53 /* GeoLineTV.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5D87C753D1D9BD4ED0C645 /* GeoLineTV.swift */; };
+		F6D00D13125A86E7C05D7606 /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44DD852D9F4CCC69CC2E9422 /* Clock.swift */; };
+		FF5C585FB48D0ED727920494 /* CREDITS.md in Resources */ = {isa = PBXBuildFile; fileRef = 5A10071C1E9348843FC59C12 /* CREDITS.md */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0B8ECE34954FFB49B1EC8C7C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EA179855D4EFE2998BD50ABB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B30852B7C322E863496380A2;
+			remoteInfo = GeoLineTV;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		17D2E3C0E3677F33784E6567 /* Earth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Earth.swift; sourceTree = "<group>"; };
+		34109CB935AC3FEE2FBEF250 /* GeoLineTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GeoLineTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		44DD852D9F4CCC69CC2E9422 /* Clock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clock.swift; sourceTree = "<group>"; };
+		5A10071C1E9348843FC59C12 /* CREDITS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CREDITS.md; sourceTree = "<group>"; };
+		7DD878D7F42C36B05FC4E903 /* src */ = {isa = PBXFileReference; lastKnownFileType = folder; name = src; path = ../src; sourceTree = SOURCE_ROOT; };
+		85775D5C21F95B2682654F80 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8AA61EF7D73FC0A7429FD721 /* GeoLineTVUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoLineTVUITests.swift; sourceTree = "<group>"; };
+		A2B90077713AD0A72BFB7B4E /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = ../assets; sourceTree = SOURCE_ROOT; };
+		BC551FF62BBCACA3D372DA90 /* Twilight.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Twilight.metal; sourceTree = "<group>"; };
+		DD712EEC8C85CD1D13A4C93E /* RemotePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePanel.swift; sourceTree = "<group>"; };
+		E2091293F481A89713513208 /* GeoLineTVUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GeoLineTVUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EF84F50D7CE471A55E6D1E15 /* Engine.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Engine.js; sourceTree = "<group>"; };
+		FF5D87C753D1D9BD4ED0C645 /* GeoLineTV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoLineTV.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		3E5B78CD39043DE2BE50B43F = {
+			isa = PBXGroup;
+			children = (
+				85775D5C21F95B2682654F80 /* Assets.xcassets */,
+				EF84F50D7CE471A55E6D1E15 /* Engine.js */,
+				EF108373CAEC53BC23FB262A /* App */,
+				DB5ED42E7792A8D719CA8E55 /* GeoLine */,
+				F1589852FC55AE239AFEE307 /* UITests */,
+				D9AF8995A659389846627AFF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D9AF8995A659389846627AFF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				34109CB935AC3FEE2FBEF250 /* GeoLineTV.app */,
+				E2091293F481A89713513208 /* GeoLineTVUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DB5ED42E7792A8D719CA8E55 /* GeoLine */ = {
+			isa = PBXGroup;
+			children = (
+				A2B90077713AD0A72BFB7B4E /* assets */,
+				5A10071C1E9348843FC59C12 /* CREDITS.md */,
+				7DD878D7F42C36B05FC4E903 /* src */,
+			);
+			name = GeoLine;
+			path = ..;
+			sourceTree = "<group>";
+		};
+		EF108373CAEC53BC23FB262A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				44DD852D9F4CCC69CC2E9422 /* Clock.swift */,
+				17D2E3C0E3677F33784E6567 /* Earth.swift */,
+				FF5D87C753D1D9BD4ED0C645 /* GeoLineTV.swift */,
+				DD712EEC8C85CD1D13A4C93E /* RemotePanel.swift */,
+				BC551FF62BBCACA3D372DA90 /* Twilight.metal */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F1589852FC55AE239AFEE307 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				8AA61EF7D73FC0A7429FD721 /* GeoLineTVUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1F444D6320BB59AB7CC8F13F /* GeoLineTVUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5807A01076971D562524F7A4 /* Build configuration list for PBXNativeTarget "GeoLineTVUITests" */;
+			buildPhases = (
+				F9A4EE9250CDF9C7FC47C122 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E0A77718EB5DF4A4AF1FB338 /* PBXTargetDependency */,
+			);
+			name = GeoLineTVUITests;
+			packageProductDependencies = (
+			);
+			productName = GeoLineTVUITests;
+			productReference = E2091293F481A89713513208 /* GeoLineTVUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		B30852B7C322E863496380A2 /* GeoLineTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 39F25EB293536B1862ACA38C /* Build configuration list for PBXNativeTarget "GeoLineTV" */;
+			buildPhases = (
+				200AAD3ACF6E6A51C485C84E /* Sources */,
+				89ED4CCC8A7C8E6E38747185 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GeoLineTV;
+			packageProductDependencies = (
+			);
+			productName = GeoLineTV;
+			productReference = 34109CB935AC3FEE2FBEF250 /* GeoLineTV.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		EA179855D4EFE2998BD50ABB /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1F444D6320BB59AB7CC8F13F = {
+						TestTargetID = B30852B7C322E863496380A2;
+					};
+				};
+			};
+			buildConfigurationList = A58E8E1F540B3A0DE76A4125 /* Build configuration list for PBXProject "GeoLine" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3E5B78CD39043DE2BE50B43F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D9AF8995A659389846627AFF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B30852B7C322E863496380A2 /* GeoLineTV */,
+				1F444D6320BB59AB7CC8F13F /* GeoLineTVUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		89ED4CCC8A7C8E6E38747185 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B478FAE9FCD79B4ACE2DCFDA /* Assets.xcassets in Resources */,
+				FF5C585FB48D0ED727920494 /* CREDITS.md in Resources */,
+				21512A3081A54E51A935B210 /* Engine.js in Resources */,
+				7D5710B23E7EF1101A94C933 /* assets in Resources */,
+				A68E31227F3A7F3DC62C46C4 /* src in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		200AAD3ACF6E6A51C485C84E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F6D00D13125A86E7C05D7606 /* Clock.swift in Sources */,
+				CBF3FECEC989C903E165F008 /* Earth.swift in Sources */,
+				EC6B495FB3DD0C8EFFA2DF53 /* GeoLineTV.swift in Sources */,
+				7F2850B3FE281C32BFA7C9F3 /* RemotePanel.swift in Sources */,
+				448670309512FD44CB066256 /* Twilight.metal in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A4EE9250CDF9C7FC47C122 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C76549B04AB3AAE34C2D8335 /* GeoLineTVUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E0A77718EB5DF4A4AF1FB338 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B30852B7C322E863496380A2 /* GeoLineTV */;
+			targetProxy = 0B8ECE34954FFB49B1EC8C7C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		30365528E7111DF74A8BD6E0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.erikbuild.GeoLineTV.uitests;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = GeoLineTV;
+			};
+			name = Release;
+		};
+		35D068F1F7DB75DE9CD5C169 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
+		6987172F9088708DD718C864 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = GeoLine;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.erikbuild.GeoLineTV;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		BC6A97072C2C09E692F7F099 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		C5E11D191B4DBC81575A3C6D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = GeoLine;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.erikbuild.GeoLineTV;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+		EBD21FAA3EDD0FEB87AB4B26 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.erikbuild.GeoLineTV.uitests;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = GeoLineTV;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		39F25EB293536B1862ACA38C /* Build configuration list for PBXNativeTarget "GeoLineTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6987172F9088708DD718C864 /* Debug */,
+				C5E11D191B4DBC81575A3C6D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5807A01076971D562524F7A4 /* Build configuration list for PBXNativeTarget "GeoLineTVUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EBD21FAA3EDD0FEB87AB4B26 /* Debug */,
+				30365528E7111DF74A8BD6E0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A58E8E1F540B3A0DE76A4125 /* Build configuration list for PBXProject "GeoLine" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC6A97072C2C09E692F7F099 /* Debug */,
+				35D068F1F7DB75DE9CD5C169 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = EA179855D4EFE2998BD50ABB /* Project object */;
+}

@@ -52,12 +52,13 @@
       follow: false,
     },
   });
-  const key = 'geo.preferences.v1';
+  const key = 'geoline.preferences.v1';
   let prefs = defaults();
   try {
-    const saved = JSON.parse(localStorage.getItem(key));
+    // Offline upgrades can still have station settings under the original key.
+    const saved = JSON.parse(localStorage.getItem(key) ?? localStorage.getItem('geo.preferences.v1'));
     if (saved && saved.home && saved.dials?.length === 6) {
-      for (const p of [saved.home, ...saved.dials]) Geo.local(Date.now(), p.zone);
+      for (const p of [saved.home, ...saved.dials]) GeoLine.local(Date.now(), p.zone);
       for (const name of Object.keys(prefs.layers)) {
         if (typeof saved.layers?.[name] === 'boolean') prefs.layers[name] = saved.layers[name];
       }
@@ -65,7 +66,7 @@
       prefs.dials = saved.dials;
       prefs.call = String(saved.call || '').slice(0, 14);
       prefs.unit = saved.unit === 'mi' ? 'mi' : 'km';
-      prefs.band = Number.isInteger(saved.band) ? Geo.clamp(saved.band, 0, Geo.bands.length - 1) : 0;
+      prefs.band = Number.isInteger(saved.band) ? GeoLine.clamp(saved.band, 0, GeoLine.bands.length - 1) : 0;
       if (Array.isArray(saved.satelliteIds)) {
         prefs.satelliteIds = Orbits.list.map((s) => s.id).filter((id) => saved.satelliteIds.includes(id));
       }
@@ -141,13 +142,13 @@
   let mapLabels;
 
   function location(p) {
-    const zone = p.zone || Geo.zoneAt(p);
-    const name = p.name || Geo.grid(p);
+    const zone = p.zone || GeoLine.zoneAt(p);
+    const name = p.name || GeoLine.grid(p);
     return { lat: p.lat, lon: p.lon, name, zone, region: p.region || '' };
   }
 
-  Geo.bands.forEach((b, i) => $('band').add(new Option(b + ' MHz', i)));
-  const beaconAt = (ms) => Geo.beaconAt(ms, prefs.band);
+  GeoLine.bands.forEach((b, i) => $('band').add(new Option(b + ' MHz', i)));
+  const beaconAt = (ms) => GeoLine.beaconAt(ms, prefs.band);
 
   const catalog = new Orbits.Catalog(ORBIT_SEED);
   const positions = new Map();
@@ -156,7 +157,7 @@
     track = [];
 
   let current = Date.now(),
-    sky = Geo.sky(current),
+    sky = GeoLine.sky(current),
     live = true,
     playing = false,
     lastTick = 0;
@@ -205,8 +206,8 @@
       return;
     }
     const position =
-      p.name && p.zone ? p.name + '   ' + Geo.local(current, p.zone).clock : Geo.coordinates(p);
-    text('cursor', position + '    ·    ' + Geo.grid(p));
+      p.name && p.zone ? p.name + '   ' + GeoLine.local(current, p.zone).clock : GeoLine.coordinates(p);
+    text('cursor', position + '    ·    ' + GeoLine.grid(p));
   }
 
   function repaint() {
@@ -279,12 +280,12 @@
     };
   });
   function updateDials() {
-    const seconds = Geo.mod(Math.floor(current / 1000), 60);
+    const seconds = GeoLine.mod(Math.floor(current / 1000), 60);
     dials.forEach((d, i) => {
       const p = prefs.dials[i],
-        local = Geo.local(current, p.zone);
+        local = GeoLine.local(current, p.zone);
       const [hh, mm] = local.clock.split(':').map(Number);
-      const night = Geo.altitude(p, sky.sun) < -0.833;
+      const night = GeoLine.altitude(p, sky.sun) < -0.833;
       const angles = [(hh + mm / 60) * 30, mm * 6 + seconds / 10, seconds * 6];
       d.hands.forEach((el, j) => el.setAttribute('transform', 'rotate(' + angles[j] + ' 32 32)'));
       if (d.name.textContent !== p.name) d.name.textContent = p.name;
@@ -313,8 +314,8 @@
     if (previous === seconds && !force) return;
     lastTick = seconds;
     const changeSky = force || !live || Math.floor(previous / 10) !== Math.floor(seconds / 10);
-    if (changeSky) sky = Geo.sky(current);
-    const iso = Geo.iso(current);
+    if (changeSky) sky = GeoLine.sky(current);
+    const iso = GeoLine.iso(current);
     text('utcTime', iso.slice(11, 19));
     $('utcTime').dateTime = iso;
     text('utcDate', dayFormat.format(current));
@@ -322,7 +323,7 @@
     if (!live) {
       $('travelDate').value = iso.slice(0, 10);
       $('travelTime').value = iso.slice(11, 16);
-      $('timeline').value = Math.floor(Geo.mod(current, Geo.day) / 60000);
+      $('timeline').value = Math.floor(GeoLine.mod(current, GeoLine.day) / 60000);
       $('timeline').setAttribute('aria-valuetext', iso.slice(11, 16) + ' UTC');
     }
     if (prefs.layers.beacons) {
@@ -402,15 +403,15 @@
     $('detail').classList.toggle('east', atlas.x(p.lon) < atlas.w / 2);
     text(
       'placeName',
-      p.name === Geo.grid(p)
-        ? Geo.path(p, prefs.home).distance < 0.001
+      p.name === GeoLine.grid(p)
+        ? GeoLine.path(p, prefs.home).distance < 0.001
           ? 'Home station'
           : 'Map location'
         : p.name
     );
-    text('placeGrid', Geo.grid(p));
-    text('placeCoords', Geo.coordinates(p));
-    const home = Geo.path(p, prefs.home).distance < 0.001;
+    text('placeGrid', GeoLine.grid(p));
+    text('placeCoords', GeoLine.coordinates(p));
+    const home = GeoLine.path(p, prefs.home).distance < 0.001;
     hide('route', home);
     text('useHome', home ? 'Edit home station' : 'Set as home station');
     hide('replace', i < 0);
@@ -420,7 +421,7 @@
   }
   function updateDetail() {
     const p = selected,
-      loc = Geo.local(current, p.zone);
+      loc = GeoLine.local(current, p.zone);
     text('localTime', loc.clock);
     text(
       'localDate',
@@ -432,20 +433,20 @@
     );
     if (eventKey === loc.date) return;
     eventKey = loc.date;
-    const { rise, set } = Geo.sunEvents(current, p);
+    const { rise, set } = GeoLine.sunEvents(current, p);
     text('riseTime', rise || '—');
     text('setTime', set || '—');
     hide('solarNote', Boolean(rise || set));
     if (!rise && !set)
       text(
         'solarNote',
-        Geo.altitude(p, sky.sun) > -0.833
+        GeoLine.altitude(p, sky.sun) > -0.833
           ? 'Sun above the horizon all day'
           : 'Sun below the horizon all day'
       );
   }
   function computePath() {
-    const path = Geo.path(prefs.home, selected, longPath);
+    const path = GeoLine.path(prefs.home, selected, longPath);
     text('distance', distance(path.distance));
     text(
       'bearing',
@@ -477,7 +478,7 @@
   // The list and map share one set of positions at the clock's displayed time.
   const degrees = (value) => value.toFixed(1) + '°';
   const dateUTC = (ms) => dayFormat.format(ms).slice(5, -5);
-  const stamp = (ms) => dayFormat.format(ms).slice(5) + ' · ' + Geo.iso(ms).slice(11, 16) + ' UTC';
+  const stamp = (ms) => dayFormat.format(ms).slice(5) + ' · ' + GeoLine.iso(ms).slice(11, 16) + ' UTC';
   const distance = (km) =>
     Math.round(km * (prefs.unit === 'mi' ? 0.621371192 : 1)).toLocaleString('en-US') + ' ' + prefs.unit;
   for (const sat of Orbits.list) {
@@ -544,7 +545,7 @@
       const p = Orbits.position(orbit, current, prefs.home);
       if (p) {
         positions.set(sat.id, p);
-        if (Math.abs(current - orbit.epoch) > 2 * Geo.day) old = true;
+        if (Math.abs(current - orbit.epoch) > 2 * GeoLine.day) old = true;
       }
       if (activePanel === 'satPanel') {
         text('el-' + sat.id, p ? degrees(p.elevation) : '—');
@@ -604,8 +605,8 @@
     }
     const above = p.elevation >= 0;
     track = Orbits.track(orbit, current);
-    text('satGrid', Geo.grid(p));
-    text('satCoords', Geo.coordinates(p));
+    text('satGrid', GeoLine.grid(p));
+    text('satCoords', GeoLine.coordinates(p));
     text('satVisible', above ? 'Above horizon' : 'Below horizon');
     for (const id of ['satVisible', 'satEl']) $(id).classList.toggle('above', above);
     text('satAz', degrees(p.azimuth));
@@ -632,7 +633,7 @@
       const first = dateUTC(pass.rise),
         last = dateUTC(pass.set);
       text('passDate', (first === last ? first : first + '–' + last) + ' UTC');
-      const time = (ms) => Geo.iso(Math.round(ms / 1000) * 1000).slice(11, 19);
+      const time = (ms) => GeoLine.iso(Math.round(ms / 1000) * 1000).slice(11, 19);
       text('satRise', time(pass.rise));
       text('satPeak', time(pass.peak));
       text('satSet', time(pass.set));
@@ -645,7 +646,7 @@
           ? 'Nearly stationary above the equator.'
           : playing
             ? 'Pause to calculate the next pass.'
-            : current + Geo.day > orbit.epoch + Orbits.maxAge
+            : current + GeoLine.day > orbit.epoch + Orbits.maxAge
               ? 'Limited prediction window.'
               : 'No pass in the next 24 hours.'
       );
@@ -689,7 +690,7 @@
     const q = normalize($('query').value.trim());
     if (q === lastPlace) return;
     lastPlace = q;
-    const coords = Geo.locator(q);
+    const coords = GeoLine.locator(q);
     if (coords) matches = [location(coords)];
     else if (!q)
       matches = [
@@ -714,7 +715,7 @@
       .filter((p, i, all) => all.findIndex((r) => r.lat === p.lat && r.lon === p.lon) === i)
       .slice(0, 10);
     $('results').replaceChildren(
-      ...matches.map((p) => row(p.name, p.region || Geo.coordinates(p), () => choose(p), 'right'))
+      ...matches.map((p) => row(p.name, p.region || GeoLine.coordinates(p), () => choose(p), 'right'))
     );
     if (!matches.length) {
       const message = document.createElement('p');
@@ -798,7 +799,7 @@
     }
   }
   function updateHome() {
-    const grid = Geo.grid(prefs.home);
+    const grid = GeoLine.grid(prefs.home);
     const name = prefs.home.name === grid ? 'Home' : prefs.home.name;
     text('stationName', prefs.call || name);
     text('stationGrid', grid);
@@ -855,7 +856,7 @@
     if (!Number.isFinite(ms)) return;
     setPlaying(false);
     live = false;
-    current = Geo.clamp(ms, earliest, latest);
+    current = GeoLine.clamp(ms, earliest, latest);
     hide('timePanel', false);
     document.body.classList.add('traveling');
     $('status').querySelector('b').textContent = 'Sim';
@@ -883,7 +884,7 @@
   listen('liveButton', goLive);
   listen('playButton', () => setPlaying(!playing));
   $('timeline').oninput = () =>
-    travel(Math.floor(current / Geo.day) * Geo.day + Number($('timeline').value) * 60000);
+    travel(Math.floor(current / GeoLine.day) * GeoLine.day + Number($('timeline').value) * 60000);
   $('speed').onchange = () => {
     if (playing) setPlaying(true);
   };
@@ -905,7 +906,7 @@
     closePanel();
   });
 
-  const native = window.webkit?.messageHandlers?.geo;
+  const native = window.webkit?.messageHandlers?.geoline;
   function fullState(on) {
     $('fullButton').innerHTML = svg(on ? 'contract' : 'expand');
     $('fullButton').title = on ? 'Exit full screen (F)' : 'Full screen (F)';
@@ -973,7 +974,7 @@
     else if (k === '0') $('recenter').click();
     else if (k === 'enter' && e.target === $('map')) inspect(atlas.at(atlas.w / 2, atlas.h / 2));
     else if (k.startsWith('arrow')) {
-      atlas.offset = Geo.wrap(
+      atlas.offset = GeoLine.wrap(
         atlas.offset + (((k === 'arrowright') - (k === 'arrowleft')) * 12) / atlas.zoom
       );
       atlas.north += (((k === 'arrowup') - (k === 'arrowdown')) * 10) / atlas.zoom;

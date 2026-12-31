@@ -29,6 +29,6 @@ const notices = [
   .map(read)
   .join('\n');
 fs.writeFileSync(
-  'Geo.html',
+  'GeoLine.html',
   inline(html).replace('</head>', () => '<!--\n' + notices.replaceAll('--', '—') + '\n-->\n</head>')
 );

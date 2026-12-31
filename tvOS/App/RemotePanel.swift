@@ -20,7 +20,7 @@ struct RemotePanel: View {
         case .find(.find): "Find on map"
         case .find(.clock): "Change clock city"
         case .place(let p, _): p.name
-        case .about: "About Geo"
+        case .about: "About GeoLine"
         }
     }
     var body: some View {
@@ -153,7 +153,7 @@ struct RemotePanel: View {
         action("Keep display awake", icon: "tv", active: settings.keepAwake) {
             clock.settings.keepAwake.toggle()
         }
-        action("About Geo", icon: "info.circle") { clock.push(.about) }
+        action("About GeoLine", icon: "info.circle") { clock.push(.about) }
         note("Select a city clock to see its antenna heading or choose another city.")
     }
 
@@ -192,7 +192,7 @@ struct RemotePanel: View {
             }
         }
         note(
-            "Play/Pause on the remote starts or pauses time lapse anywhere in Geo. Choose Go live to return to the current time."
+            "Play/Pause on the remote starts or pauses time lapse anywhere in GeoLine. Choose Go live to return to the current time."
         )
     }
 
@@ -326,7 +326,7 @@ struct RemotePanel: View {
 
     @ViewBuilder private var about: some View {
         note(
-            "Geo is a world clock for amateur radio. The gold line marks sunrise and sunset. The ruler shows solar time by longitude. The clocks below the map show local civil time."
+            "GeoLine is a world clock for amateur radio. The gold line marks sunrise and sunset. The ruler shows solar time by longitude. The clocks below the map show local civil time."
         )
         note(
             "Satellite positions use CelesTrak orbit data and SGP4. Green symbols are above your station’s geometric horizon. A pass does not guarantee an active transmitter. Predictions stop seven days from each orbit epoch."
@@ -338,6 +338,6 @@ struct RemotePanel: View {
         note(
             "NASA Earth Observatory, NASA SVS / LROC, Natural Earth, GeoNames (CC BY 4.0), Astronomy Engine, tz-lookup, satellite.js, CelesTrak and AMSAT."
         )
-        note("Source and full credits at github.com/erikbuild/Geo")
+        note("Source and full credits at github.com/erikbuild/GeoLine")
     }
 }

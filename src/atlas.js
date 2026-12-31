@@ -46,10 +46,10 @@ class Atlas {
   update() {
     if (!this.state || !this.w) return;
     this.dx = (this.w * this.zoom) / 360;
-    this.dy = (this.h * this.zoom) / Geo.clamp((360 * this.h) / this.w, 138, 161);
+    this.dy = (this.h * this.zoom) / GeoLine.clamp((360 * this.h) / this.w, 138, 161);
     const limit = 90 - this.h / this.dy / 2;
-    this.north = Geo.clamp(this.north, -limit, limit);
-    this.center = Geo.wrap(this.offset + (this.state.layers.follow ? this.state.sky.sun.lon : 0));
+    this.north = GeoLine.clamp(this.north, -limit, limit);
+    this.center = GeoLine.wrap(this.offset + (this.state.layers.follow ? this.state.sky.sun.lon : 0));
     // A WebKit window can load while occluded. It will not deliver animation
     // frames until exposed, so paint its initial contents synchronously.
     if (document.hidden) {
@@ -66,15 +66,15 @@ class Atlas {
   }
 
   x(lon) {
-    return this.w / 2 + Geo.wrap(lon - this.center) * this.dx;
+    return this.w / 2 + GeoLine.wrap(lon - this.center) * this.dx;
   }
   y(lat) {
     return this.h / 2 + (this.north - lat) * this.dy;
   }
   at(x, y) {
     return {
-      lat: Geo.clamp(this.north + (this.h / 2 - y) / this.dy, -90, 90),
-      lon: Geo.wrap(this.center + (x - this.w / 2) / this.dx),
+      lat: GeoLine.clamp(this.north + (this.h / 2 - y) / this.dy, -90, 90),
+      lon: GeoLine.wrap(this.center + (x - this.w / 2) / this.dx),
     };
   }
 
@@ -87,17 +87,17 @@ class Atlas {
 
   zoomTo(value, x = this.w / 2, y = this.h / 2) {
     const old = this.at(x, y);
-    this.zoom = Geo.clamp(value, 1, 12);
+    this.zoom = GeoLine.clamp(value, 1, 12);
     this.update();
     const next = this.at(x, y);
-    this.offset = Geo.wrap(this.offset + old.lon - next.lon);
+    this.offset = GeoLine.wrap(this.offset + old.lon - next.lon);
     this.north += old.lat - next.lat;
     this.update();
   }
 
   focus(p) {
     this.north = p.lat;
-    this.offset = Geo.wrap(p.lon - (this.state.layers.follow ? this.state.sky.sun.lon : 0));
+    this.offset = GeoLine.wrap(p.lon - (this.state.layers.follow ? this.state.sky.sun.lon : 0));
     this.update();
   }
 
@@ -110,8 +110,8 @@ class Atlas {
     const opacity = new Uint8ClampedArray(4097),
       glow = new Uint8ClampedArray(4097 * 4);
     for (let i = 0; i <= 4096; i++) {
-      const alt = Math.asin(i / 2048 - 1) / Geo.rad;
-      const f = Geo.clamp((alt + 13) / 26, 0, 1);
+      const alt = Math.asin(i / 2048 - 1) / GeoLine.rad;
+      const f = GeoLine.clamp((alt + 13) / 26, 0, 1);
       opacity[i] = 255 * f * f * (3 - 2 * f);
       const blue = 0.29 * Math.exp(-(((alt + 5) / 5.5) ** 2));
       const amber = 0.36 * Math.exp(-(((alt - 0.7) / 2.4) ** 2));
@@ -120,8 +120,8 @@ class Atlas {
         glow.set([56 + 199 * t, 127 + 37 * t, 238 - 161 * t, (blue + amber) * 255], i * 4);
       }
     }
-    const sin = Math.sin(declination * Geo.rad),
-      cos = Math.cos(declination * Geo.rad);
+    const sin = Math.sin(declination * GeoLine.rad),
+      cos = Math.cos(declination * GeoLine.rad);
     const longitudes = Float64Array.from({ length: width }, (_, x) =>
       Math.cos(2 * Math.PI * ((x + 0.5) / width - 0.5))
     );
@@ -208,11 +208,11 @@ class Atlas {
   drawRuler(ms) {
     const c = this.ruler.getContext('2d'),
       h = this.ruler.clientHeight;
-    const hours = Geo.mod(ms, Geo.day) / Geo.hour;
+    const hours = GeoLine.mod(ms, GeoLine.day) / GeoLine.hour;
     const step = this.dx * 15;
     const start = hours + this.center / 15 - this.w / (2 * step);
     const divisions = step < 28 ? 2 : step < 64 ? 4 : 12;
-    const size = Geo.clamp(this.w / 123, 10, 18);
+    const size = GeoLine.clamp(this.w / 123, 10, 18);
     c.clearRect(0, 0, this.w, h);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -220,12 +220,12 @@ class Atlas {
     const every = step < 25 ? 3 : step < 35 ? 2 : 1;
     for (let i = Math.floor(start * divisions); i <= Math.ceil((start + this.w / step) * divisions); i++) {
       const x = (i / divisions - start) * step;
-      const hour = Geo.mod(i / divisions, 24);
+      const hour = GeoLine.mod(i / divisions, 24);
       const major = i % divisions === 0;
       const color = hour === 12 ? '#ffbd5c' : '#c9d4e1';
       if (major && hour % every === 0 && x > size * 0.59 && x < this.w - size * 0.59) {
         c.fillStyle = color;
-        c.fillText(Geo.pad(Math.round(hour)), x, h * 0.39);
+        c.fillText(GeoLine.pad(Math.round(hour)), x, h * 0.39);
       }
       c.fillStyle = major ? color : '#627186';
       const tick = major ? 0.26 : i % (divisions / 2) === 0 ? 0.16 : 0.093;
@@ -272,7 +272,7 @@ class Atlas {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     if (fields && this.dx > 2.25) {
-      c.font = '500 ' + Geo.clamp(this.dx * (fine ? 0.4 : 2.4), 9, 15) + 'px Inter';
+      c.font = '500 ' + GeoLine.clamp(this.dx * (fine ? 0.4 : 2.4), 9, 15) + 'px Inter';
       c.fillStyle = '#d3e7ff97';
       for (let lat = -90 + stepY / 2; lat < 90; lat += stepY) {
         const y = this.y(lat);
@@ -280,12 +280,12 @@ class Atlas {
         for (let lon = -180 + stepX / 2; lon < 180; lon += stepX) {
           const x = this.x(lon);
           if (x < 0 || x > this.w) continue;
-          c.fillText(Geo.grid({ lat, lon }).slice(0, fine ? 4 : 2), x, y);
+          c.fillText(GeoLine.grid({ lat, lon }).slice(0, fine ? 4 : 2), x, y);
         }
       }
     } else if (!fields && this.w > 620) {
       c.textAlign = 'left';
-      c.font = '500 ' + Geo.clamp(this.w / 145, 10, 16) + 'px Inter';
+      c.font = '500 ' + GeoLine.clamp(this.w / 145, 10, 16) + 'px Inter';
       c.fillStyle = '#b8cde2ca';
       c.shadowColor = '#061222';
       c.shadowBlur = 4;
@@ -321,13 +321,13 @@ class Atlas {
 
   terminator(sun) {
     const c = this.ctx,
-      sin = Math.sin(sun.lat * Geo.rad),
-      cos = Math.cos(sun.lat * Geo.rad);
+      sin = Math.sin(sun.lat * GeoLine.rad),
+      cos = Math.cos(sun.lat * GeoLine.rad);
     this.curve(1080, (f) => {
       const t = f * 2 * Math.PI;
       return {
-        lon: sun.lon + Math.atan2(Math.cos(t), -sin * Math.sin(t)) / Geo.rad,
-        lat: Math.asin(cos * Math.sin(t)) / Geo.rad,
+        lon: sun.lon + Math.atan2(Math.cos(t), -sin * Math.sin(t)) / GeoLine.rad,
+        lat: Math.asin(cos * Math.sin(t)) / GeoLine.rad,
       };
     });
     c.save();
@@ -345,7 +345,7 @@ class Atlas {
 
   route(p, from, long) {
     const c = this.ctx,
-      path = Geo.path(from, p, long);
+      path = GeoLine.path(from, p, long);
     if (path.bearing === null) return;
     this.curve(480, path.point);
     c.save();
@@ -379,7 +379,7 @@ class Atlas {
       x = this.x(p.lon),
       y = this.y(p.lat);
     const sun = phase === undefined;
-    const r = Geo.clamp(this.w / 112, 8, 24) * (sun ? 1 : 0.93);
+    const r = GeoLine.clamp(this.w / 112, 8, 24) * (sun ? 1 : 0.93);
     if (x < -5 * r || x > this.w + 5 * r || y < -5 * r || y > this.h + 5 * r) return;
     c.save();
     c.translate(x, y);
@@ -417,7 +417,7 @@ class Atlas {
       }
       for (let n = 60; n >= 0; n--) {
         const v = (n * Math.PI) / 60;
-        c.lineTo(-sign * r * Math.sin(v) * Math.cos(phase * Geo.rad), -r * Math.cos(v));
+        c.lineTo(-sign * r * Math.sin(v) * Math.cos(phase * GeoLine.rad), -r * Math.cos(v));
       }
       c.fillStyle = '#071327cf';
       c.fill();
@@ -445,7 +445,7 @@ class Atlas {
       home = type === 'home',
       selected = type === 'target';
     const color = selected ? '#94f4ff' : city ? '#f4f7ff' : '#ffca6b';
-    const font = Geo.clamp(this.w / 120, 10.5, 20);
+    const font = GeoLine.clamp(this.w / 120, 10.5, 20);
     const dot = city ? font * 0.205 : font * 0.282;
     const gap = city ? dot + 5 : dot + 10;
     const text = home && this.state.call ? this.state.call : p.name;
@@ -529,7 +529,7 @@ class Atlas {
 
   satellites(points, tracked) {
     const c = this.ctx;
-    const size = Geo.clamp(this.w / 130, 10, 18);
+    const size = GeoLine.clamp(this.w / 130, 10, 18);
     const markers = [];
     for (const p of points) {
       const x = this.x(p.lon),
@@ -602,7 +602,7 @@ class Atlas {
     const c = this.ctx;
     c.save();
     c.fillStyle = '#c4e4ff6b';
-    c.font = '500 ' + Geo.clamp(this.w / 138, 9, 18) + 'px Inter';
+    c.font = '500 ' + GeoLine.clamp(this.w / 138, 9, 18) + 'px Inter';
     c.textAlign = 'center';
     for (const [name, lon, lat] of [
       ['PACIFIC', -143, -6],
@@ -635,7 +635,7 @@ class Atlas {
     if (layers.sun) this.body(sky.sun);
     if (selected) this.label(selected, 'target');
     const overlaps = (a, b) =>
-      b && Math.hypot(Geo.wrap(a.lon - b.lon) * this.dx, (a.lat - b.lat) * this.dy) < 18;
+      b && Math.hypot(GeoLine.wrap(a.lon - b.lon) * this.dx, (a.lat - b.lat) * this.dy) < 18;
     if (beacon && !overlaps(beacon, selected)) this.label(beacon, 'beacon');
     if (layers.home && !overlaps(home, selected) && !overlaps(home, beacon)) this.label(home, 'home');
     if (satellites.length) this.satellites(satellites, tracked);
@@ -690,7 +690,7 @@ class Atlas {
       moved = true;
       el.classList.add('dragging');
       if (previous.d > 0 && now.d > 0) this.zoomTo((this.zoom * now.d) / previous.d, now.x, now.y);
-      this.offset = Geo.wrap(this.offset - (now.x - previous.x) / this.dx);
+      this.offset = GeoLine.wrap(this.offset - (now.x - previous.x) / this.dx);
       this.north += (now.y - previous.y) / this.dy;
       previous = now;
       this.update();
@@ -728,7 +728,7 @@ class Atlas {
     });
     this.ruler.addEventListener('pointermove', (e) => {
       if (!clockDrag || !this.ruler.hasPointerCapture(e.pointerId)) return;
-      const delta = ((clockDrag.x - e.clientX) / this.dx / 360) * Geo.day;
+      const delta = ((clockDrag.x - e.clientX) / this.dx / 360) * GeoLine.day;
       this.actions.travel(clockDrag.ms + delta);
     });
     this.ruler.addEventListener('lostpointercapture', () => {

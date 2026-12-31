@@ -1,4 +1,4 @@
-// Build layered Apple TV icons and top shelf art from Geo's existing mark and map.
+// Build layered Apple TV icons and top shelf art from GeoLine's existing mark and map.
 const fs = require('node:fs');
 const sharp = require('sharp');
 const base = 'tvOS/Assets.xcassets';

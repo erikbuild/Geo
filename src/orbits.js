@@ -85,13 +85,13 @@ const Orbits = (() => {
     const vector = S.propagate(orbit.rec, time);
     if (!vector) return null;
     const gmst = S.gstime(time);
-    const geo = S.eciToGeodetic(vector.position, gmst);
+    const subpoint = S.eciToGeodetic(vector.position, gmst);
     const p = {
       id: orbit.id,
       name: orbit.name,
-      lat: geo.latitude / rad,
-      lon: geo.longitude / rad,
-      altitude: geo.height,
+      lat: subpoint.latitude / rad,
+      lon: subpoint.longitude / rad,
+      altitude: subpoint.height,
     };
     if (![p.lat, p.lon, p.altitude].every(Number.isFinite) || p.altitude < 80 || p.altitude > 40000)
       return null;
@@ -171,7 +171,7 @@ const Orbits = (() => {
     return { lat: latitude / rad, lon: p.lon + delta / rad };
   }
 
-  const cacheKey = 'geo.orbits.v1';
+  const cacheKey = 'geoline.orbits.v1';
   class Catalog {
     constructor(seed) {
       this.orbits = new Map();

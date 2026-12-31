@@ -1,6 +1,6 @@
 const sharp = require('sharp');
 const fs = require('node:fs');
-const dir = 'build/Geo.iconset';
+const dir = 'build/GeoLine.iconset';
 fs.mkdirSync(dir, { recursive: true });
 const mark = fs.readFileSync('assets/mark.svg', 'utf8');
 const logo = mark.replace('<svg ', '<svg x="124" y="124" width="776" height="776" ');
@@ -11,7 +11,7 @@ const menu = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="80" hei
   <mask id="orbit">${mask}</mask>
   <rect width="48" height="48" fill="black" mask="url(#orbit)"/>
 </svg>`);
-sharp(menu).png().toFile('build/GeoMenuTemplate.png').catch((err) => {
+sharp(menu).png().toFile('build/GeoLineMenuTemplate.png').catch((err) => {
   console.error(err);
   process.exitCode = 1;
 });

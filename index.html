@@ -8,7 +8,7 @@
       content="A live day and night world map for amateur radio. Track the gray line and ham satellites, compare local clocks and find beam headings anywhere on Earth."
     />
     <meta name="theme-color" content="#0a111b" />
-    <title>Geo · World Clock for Amateur Radio</title>
+    <title>GeoLine · World Clock for Amateur Radio</title>
     <link rel="preload" as="image" href="assets/day.webp" />
     <link rel="preload" as="image" href="assets/night.webp" />
     <link rel="icon" href="assets/mark.svg" />
@@ -19,7 +19,7 @@
     <script defer src="assets/orbits.js"></script>
     <script defer src="assets/cities.js"></script>
     <script defer src="assets/borders.js"></script>
-    <script defer src="src/geo.js"></script>
+    <script defer src="src/geoline.js"></script>
     <script defer src="src/orbits.js"></script>
     <script defer src="src/atlas.js"></script>
     <script defer src="src/app.js"></script>
@@ -92,7 +92,7 @@
       <header>
         <div class="brand">
           <img src="assets/mark.svg" alt="" />
-          <h1>Geo</h1>
+          <h1>GeoLine</h1>
         </div>
         <div class="primary">
           <button id="utc" title="Explore the date and time (T)" aria-label="Explore the date and time">
@@ -349,9 +349,9 @@
       <button id="useHome" class="primaryAction">Set as home station</button>
       <button id="replace" class="secondaryAction" hidden>Change clock city</button>
     </div>
-    <div id="about" class="panel" role="dialog" aria-label="About Geo" hidden>
+    <div id="about" class="panel" role="dialog" aria-label="About GeoLine" hidden>
       <div class="panelTitle">
-        <h2>About Geo</h2>
+        <h2>About GeoLine</h2>
         <button class="x" aria-label="Close">
           <svg><use href="#close" /></svg>
         </button>
@@ -395,8 +395,8 @@
         events are approximate.
       </p>
       <p>
-        Geo is a world clock for amateur radio.
-        <a href="https://github.com/erikbuild/Geo" target="_blank" rel="noopener noreferrer"
+        GeoLine is a world clock for amateur radio.
+        <a href="https://github.com/erikbuild/GeoLine" target="_blank" rel="noopener noreferrer"
           >Source and credits</a
         >
       </p>

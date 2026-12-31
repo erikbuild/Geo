@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const g = require('../src/geo.js');
+const g = require('../src/geoline.js');
 
 const ny = { lat: 40.71427, lon: -74.00597, zone: 'America/New_York' };
 const tokyo = { lat: 35.6895, lon: 139.69171, zone: 'Asia/Tokyo' };

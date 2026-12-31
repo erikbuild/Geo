@@ -16,10 +16,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "623FEF8084AD72DB36CCE773"
-               BuildableName = "GeoTV.app"
-               BlueprintName = "GeoTV"
-               ReferencedContainer = "container:Geo.xcodeproj">
+               BlueprintIdentifier = "B30852B7C322E863496380A2"
+               BuildableName = "GeoLineTV.app"
+               BlueprintName = "GeoLineTV"
+               ReferencedContainer = "container:GeoLine.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -30,10 +30,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7BEE6C1691309C515584A4DE"
-               BuildableName = "GeoTVUITests.xctest"
-               BlueprintName = "GeoTVUITests"
-               ReferencedContainer = "container:Geo.xcodeproj">
+               BlueprintIdentifier = "1F444D6320BB59AB7CC8F13F"
+               BuildableName = "GeoLineTVUITests.xctest"
+               BlueprintName = "GeoLineTVUITests"
+               ReferencedContainer = "container:GeoLine.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -47,10 +47,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "623FEF8084AD72DB36CCE773"
-            BuildableName = "GeoTV.app"
-            BlueprintName = "GeoTV"
-            ReferencedContainer = "container:Geo.xcodeproj">
+            BlueprintIdentifier = "B30852B7C322E863496380A2"
+            BuildableName = "GeoLineTV.app"
+            BlueprintName = "GeoLineTV"
+            ReferencedContainer = "container:GeoLine.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -59,10 +59,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7BEE6C1691309C515584A4DE"
-               BuildableName = "GeoTVUITests.xctest"
-               BlueprintName = "GeoTVUITests"
-               ReferencedContainer = "container:Geo.xcodeproj">
+               BlueprintIdentifier = "1F444D6320BB59AB7CC8F13F"
+               BuildableName = "GeoLineTVUITests.xctest"
+               BlueprintName = "GeoLineTVUITests"
+               ReferencedContainer = "container:GeoLine.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -83,10 +83,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "623FEF8084AD72DB36CCE773"
-            BuildableName = "GeoTV.app"
-            BlueprintName = "GeoTV"
-            ReferencedContainer = "container:Geo.xcodeproj">
+            BlueprintIdentifier = "B30852B7C322E863496380A2"
+            BuildableName = "GeoLineTV.app"
+            BlueprintName = "GeoLineTV"
+            ReferencedContainer = "container:GeoLine.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -100,10 +100,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "623FEF8084AD72DB36CCE773"
-            BuildableName = "GeoTV.app"
-            BlueprintName = "GeoTV"
-            ReferencedContainer = "container:Geo.xcodeproj">
+            BlueprintIdentifier = "B30852B7C322E863496380A2"
+            BuildableName = "GeoLineTV.app"
+            BlueprintName = "GeoLineTV"
+            ReferencedContainer = "container:GeoLine.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

@@ -123,7 +123,7 @@ final class Engine {
         context = js
         for path in [
             "assets/vendor/astronomy.js", "assets/vendor/timezone.js", "assets/vendor/sgp4.js",
-            "assets/cities.js", "assets/borders.js", "assets/orbits.js", "src/geo.js",
+            "assets/cities.js", "assets/borders.js", "assets/orbits.js", "src/geoline.js",
             "src/orbits.js", "Engine.js",
         ] {
             guard let url = Bundle.main.url(forResource: path, withExtension: nil) else {
@@ -151,7 +151,7 @@ final class Engine {
     }
 
     private let defaults = UserDefaults.standard
-    private let cacheKey = "GeoTV.orbits"
+    private let cacheKey = "GeoLineTV.orbits"
     private struct Elements: Codable {
         let csv: String
         let checked: Double
@@ -209,7 +209,7 @@ final class Clock: ObservableObject {
     private let engine: Engine
     let catalog: Catalog
     let art: EarthArt
-    private static let key = "GeoTV.settings"
+    private static let key = "GeoLineTV.settings"
     @Published private(set) var frame: Snapshot!
     @Published private(set) var panels = [Panel]()
     @Published private(set) var simulation: Double?

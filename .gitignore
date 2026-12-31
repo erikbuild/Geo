@@ -2,8 +2,8 @@
 node_modules/
 .cache/
 build/
-Geo.app/
-Geo.html
+GeoLine.app/
+GeoLine.html
 
 # Local Xcode state
 xcuserdata/

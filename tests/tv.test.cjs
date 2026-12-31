@@ -14,7 +14,7 @@ function television() {
     'assets/cities.js',
     'assets/borders.js',
     'assets/orbits.js',
-    'src/geo.js',
+    'src/geoline.js',
     'src/orbits.js',
     'tvOS/Engine.js',
   ])

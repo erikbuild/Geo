@@ -1,6 +1,6 @@
 /* Shared calculations. Coordinates are always in degrees, positive north and east. */
 'use strict';
-const Geo = (() => {
+const GeoLine = (() => {
   const A = typeof Astronomy !== 'undefined' ? Astronomy : require('../assets/vendor/astronomy.js');
   const lookup = typeof tzlookup !== 'undefined' ? tzlookup : require('../assets/vendor/timezone.js');
   const rad = Math.PI / 180;
@@ -171,4 +171,4 @@ const Geo = (() => {
     path,
   };
 })();
-if (typeof module !== 'undefined') module.exports = Geo;
+if (typeof module !== 'undefined') module.exports = GeoLine;

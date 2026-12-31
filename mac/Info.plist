@@ -2,11 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleExecutable</key><string>Geo</string>
-  <key>CFBundleIdentifier</key><string>com.github.erikbuild.Geo</string>
-  <key>CFBundleIconFile</key><string>Geo</string>
-  <key>CFBundleName</key><string>Geo</string>
-  <key>CFBundleDisplayName</key><string>Geo</string>
+  <key>CFBundleExecutable</key><string>GeoLine</string>
+  <key>CFBundleIdentifier</key><string>com.github.erikbuild.GeoLine</string>
+  <key>CFBundleIconFile</key><string>GeoLine</string>
+  <key>CFBundleName</key><string>GeoLine</string>
+  <key>CFBundleDisplayName</key><string>GeoLine</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>CFBundlePackageType</key><string>APPL</string>

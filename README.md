@@ -1,10 +1,10 @@
-# Geo
+# GeoLine
 
-[**Open the live world clock**](https://geo.erik.build/)
+[**Open the live world clock**](https://geoline.erik.build/)
 
-Geo is a world clock for the ham shack. Follow the gray line, track amateur satellites and see where to point your antenna. All calculations run on your device.
+GeoLine is a world clock for the ham shack. Follow the gray line, track amateur satellites and see where to point your antenna. All calculations run on your device.
 
-[![Geo showing the gray line and amateur satellite positions on a live world map](docs/clock.jpg)](https://geo.erik.build/)
+[![GeoLine showing the gray line and amateur satellite positions on a live world map](docs/clock.jpg)](https://geoline.erik.build/)
 
 ## Set up your station
 
@@ -18,9 +18,9 @@ Open **Satellites** or press **O**. The map starts with the ISS, SO-50, AO-91, R
 
 Select a marker or satellite name to see the point below it, true azimuth, elevation, altitude, slant range and nominal downlink. Green means the satellite is above the geometric horizon at your home station. The dashed ring estimates its line-of-sight footprint. The solid track looks ahead 45 minutes, with dots every 15 minutes.
 
-For a moving satellite, Geo looks for the current pass or the next one in 24 hours. Times are in UTC. AOS and LOS mark the predicted rise and set at zero elevation. **View peak** takes the clock to maximum elevation. **Go live** resumes live tracking. QO-100 is geostationary, so it has a footprint without a pass schedule. Terrain, antenna height and transmitter activity can affect reception. Check [AMSAT operating reports](https://status.amsat.org/) for activity.
+For a moving satellite, GeoLine looks for the current pass or the next one in 24 hours. Times are in UTC. AOS and LOS mark the predicted rise and set at zero elevation. **View peak** takes the clock to maximum elevation. **Go live** resumes live tracking. QO-100 is geostationary, so it has a footprint without a pass schedule. Terrain, antenna height and transmitter activity can affect reception. Check [AMSAT operating reports](https://status.amsat.org/) for activity.
 
-Geo uses [CelesTrak amateur orbital elements](https://celestrak.org/NORAD/elements/table.php?GROUP=amateur) and computes positions locally with SGP4. While satellite tracking is in use, Geo checks for fresh elements every six hours. Your station and call sign stay on your device. Offline, it uses the last saved or bundled elements. Accuracy declines with time, especially after maneuvers. Geo hides a satellite when the displayed time is more than seven days from its orbit epoch, including during time travel.
+GeoLine uses [CelesTrak amateur orbital elements](https://celestrak.org/NORAD/elements/table.php?GROUP=amateur) and computes positions locally with SGP4. While satellite tracking is in use, GeoLine checks for fresh elements every six hours. Your station and call sign stay on your device. Offline, it uses the last saved or bundled elements. Accuracy declines with time, especially after maneuvers. GeoLine hides a satellite when the displayed time is more than seven days from its orbit epoch, including during time travel.
 
 ## Explore the map
 
@@ -48,9 +48,9 @@ The day and night images are satellite composites. Illumination is computed for 
 
 ## Run offline
 
-Download the [repository ZIP](https://github.com/erikbuild/Geo/archive/refs/heads/main.zip), extract it and open **index.html** in a modern browser. Keep its neighboring files together. The app needs no web server, API key or runtime package installation.
+Download the [repository ZIP](https://github.com/erikbuild/GeoLine/archive/refs/heads/main.zip), extract it and open **index.html** in a modern browser. Keep its neighboring files together. The app needs no web server, API key or runtime package installation.
 
-To make one portable file, run `node scripts/bundle.cjs` with Node.js 24. Open the resulting **Geo.html** directly, or copy it to another device.
+To make one portable file, run `node scripts/bundle.cjs` with Node.js 24. Open the resulting **GeoLine.html** directly, or copy it to another device.
 
 ### macOS
 
@@ -59,29 +59,29 @@ With Node.js 24 and Xcode Command Line Tools with Swift 6 installed, run the fol
 ```sh
 npm ci
 npm run mac
-open Geo.app
+open GeoLine.app
 ```
 
-The build produces a locally signed app for your Mac's architecture, targeting macOS 14 or newer. Click the **orbiting globe** in the menu bar to bring Geo forward, including after you close, minimize or hide its window. Right-click the globe for settings or **Quit Geo**. Closing the window leaves the app running with your map intact. **⌘Q** quits and removes the icon.
+The build produces a locally signed app for your Mac's architecture, targeting macOS 14 or newer. Click the **orbiting globe** in the menu bar to bring GeoLine forward, including after you close, minimize or hide its window. Right-click the globe for settings or **Quit GeoLine**. Closing the window leaves the app running with your map intact. **⌘Q** quits and removes the icon.
 
-The View menu includes **Keep Display Awake** and **Always on Top**. Both are opt-in. Geo releases its display wake request when you close, hide or minimize the clock.
+The View menu includes **Keep Display Awake** and **Always on Top**. Both are opt-in. GeoLine releases its display wake request when you close, hide or minimize the clock.
 
 ### Apple TV
 
-![Geo on Apple TV with the gray line, satellites and six city clocks](docs/apple-tv.jpg)
+![GeoLine on Apple TV with the gray line, satellites and six city clocks](docs/apple-tv.jpg)
 
-Open [tvOS/Geo.xcodeproj](tvOS/Geo.xcodeproj) in Xcode. Choose the **GeoTV** scheme, select an Apple TV simulator and press **Run**. The app targets tvOS 17 or newer. Install the tvOS runtime and Metal Toolchain from Xcode’s Components settings if needed. To run on your own Apple TV, pair it with Xcode, select your development team under **Signing & Capabilities** and choose the paired device as the destination.
+Open [tvOS/GeoLine.xcodeproj](tvOS/GeoLine.xcodeproj) in Xcode. Choose the **GeoLineTV** scheme, select an Apple TV simulator and press **Run**. The app targets tvOS 17 or newer. Install the tvOS runtime and Metal Toolchain from Xcode’s Components settings if needed. To run on your own Apple TV, pair it with Xcode, select your development team under **Signing & Capabilities** and choose the paired device as the destination.
 
 * Use the Siri Remote clickpad to move between **Satellites**, **Controls** and the six city clocks. Select a city for its local sunrise, sunset and antenna heading, or replace the clock with another city.
 * **Controls → Home station** accepts a city, Maidenhead grid or coordinates. **Map layers** includes the gray line, Maidenhead fields, Follow the Sun and the beacon schedule. **Keep display awake** is off by default.
 * Select a satellite to follow it on the map. A chevron at the top or bottom of the map points to a satellite beyond the visible latitudes. **View peak** previews the current or next pass. **Go live** returns to the present.
 * **Play/Pause** starts or pauses time lapse. **Controls → Time travel** steps the clock by 15 minutes, one hour or one day. Use **Back** for the previous screen or **Return to map** to close the controls.
 
-The native TV app uses SwiftUI and Metal. JavaScriptCore runs the same local astronomy and radio calculations as the web clock. Geo bundles its map and data. Only satellite element refreshes use the network. Apple TV settings are stored on that device.
+The native TV app uses SwiftUI and Metal. JavaScriptCore runs the same local astronomy and radio calculations as the web clock. GeoLine bundles its map and data. Only satellite element refreshes use the network. Apple TV settings are stored on that device.
 
 ## Development
 
-The web app is static. GitHub Pages serves the repository root on `main` at [geo.erik.build](https://geo.erik.build/). The committed assets are ready to use.
+The web app is static. GitHub Pages serves the repository root on `main` at [geoline.erik.build](https://geoline.erik.build/). The committed assets are ready to use.
 
 ```sh
 npm ci
@@ -89,7 +89,7 @@ npm test
 npm run test:ui
 ```
 
-The UI suite uses an installed copy of Google Chrome. It checks the live clock, time travel, satellite selection and pass previews, map interactions, settings, radio tools, full screen and 14 viewport sizes. Run `npm run bundle` followed by `npm run test:ui -- Geo.html` to check the portable build.
+The UI suite uses an installed copy of Google Chrome. It checks the live clock, time travel, satellite selection and pass previews, map interactions, settings, radio tools, full screen and 14 viewport sizes. Run `npm run bundle` followed by `npm run test:ui -- GeoLine.html` to check the portable build.
 
 Run `npm run sgp4` to rebuild the bundled orbital calculations. To replace the offline snapshot, download the [CelesTrak amateur CSV](https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=csv) and run `npm run orbits -- path/to/amateur.csv`. The file’s modification time records when it was fetched.
 

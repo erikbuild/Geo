@@ -30,6 +30,10 @@ async function run() {
     const visible = (q) => page.locator(q).isVisible();
     const click = (q) => page.locator(q).first().click();
     const esc = () => page.keyboard.press('Escape');
+    assert.equal(await page.title(), 'GeoLine · World Clock for Amateur Radio');
+    assert.equal(await read('.brand h1'), 'GeoLine');
+    assert.equal(await read('#about h2'), 'About GeoLine');
+    assert.equal(await page.locator('#about a').getAttribute('href'), 'https://github.com/erikbuild/GeoLine');
     const utc = await read('#utcTime');
     await page.waitForFunction((t) => document.querySelector('#utcTime').textContent !== t, utc);
     await click('#travel');
@@ -137,6 +141,13 @@ async function run() {
     await click('#clockList button');
     await page.fill('#query', 'Paris');
     await click('#results button');
+    // A returning offline user should retain their station across the rename.
+    await page.evaluate(() => {
+      const prefs = localStorage.getItem('geoline.preferences.v1');
+      if (!prefs) throw new Error('Missing GeoLine preferences');
+      localStorage.setItem('geo.preferences.v1', prefs);
+      localStorage.removeItem('geoline.preferences.v1');
+    });
     await page.reload();
     await page.waitForSelector('#zoomOut:disabled');
     assert.equal(await read('.dial:first-child .clockCity'), 'Paris');

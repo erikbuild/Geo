@@ -1,7 +1,7 @@
 import XCTest
 
 @MainActor
-final class GeoTVUITests: XCTestCase {
+final class GeoLineTVUITests: XCTestCase {
     private let app = XCUIApplication()
     private let remote = XCUIRemote.shared
 
@@ -37,6 +37,7 @@ final class GeoTVUITests: XCTestCase {
         continueAfterFailure = false
         app.launch()
         XCTAssertTrue(app.buttons["satellites"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["GeoLine"].exists)
         capture("clock")
         focus("satellites", .up, attempts: 2)
         select("satellites")

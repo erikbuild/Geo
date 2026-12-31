@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const O = require('../src/orbits.js');
 const seed = require('../assets/orbits.js');
-const Geo = require('../src/geo.js');
+const GeoLine = require('../src/geoline.js');
 
 const home = { lat: 40.71427, lon: -74.00597 };
 const time = Date.parse('2026-12-31T13:30:00Z');
@@ -63,7 +63,7 @@ test('track samples and radio horizon use the displayed position and stop at epo
   assert.equal(t.length, 181);
   assert.deepEqual(t.at(-1), O.position(iss, time + 45 * 60000));
   const radius = Math.acos(6371 / (6371 + t[0].altitude)) * 6371.0088;
-  for (let i = 0; i <= 8; i++) near(Geo.path(t[0], O.footprint(t[0], i / 8)).distance, radius, 0.01);
+  for (let i = 0; i <= 8; i++) near(GeoLine.path(t[0], O.footprint(t[0], i / 8)).distance, radius, 0.01);
   for (const ms of [NaN, iss.epoch - O.maxAge - 1, iss.epoch + O.maxAge + 1]) {
     assert.equal(O.position(iss, ms), null);
     assert.deepEqual(O.track(iss, ms), []);

@@ -12,7 +12,7 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     func applicationDidFinishLaunching(_ notification: Notification) {
         makeMenu()
         let config = WKWebViewConfiguration()
-        config.userContentController.add(self, name: "geo")
+        config.userContentController.add(self, name: "geoline")
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
         webView.underPageBackgroundColor = NSColor(calibratedRed: 0.035, green: 0.06, blue: 0.094, alpha: 1)
@@ -22,7 +22,7 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         let rect = NSRect(x: 0, y: 0, width: width, height: width / 1.65)
         window = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable],
                           backing: .buffered, defer: false)
-        window.title = "Geo"
+        window.title = "GeoLine"
         window.appearance = NSAppearance(named: .darkAqua)
         window.backgroundColor = webView.underPageBackgroundColor
         window.titlebarAppearsTransparent = true
@@ -32,14 +32,14 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         window.delegate = self
         window.isReleasedWhenClosed = false
         window.center()
-        window.setFrameAutosaveName("GeoClock")
+        window.setFrameAutosaveName("GeoLineClock")
         if let button = statusItem.button {
-            let mark = NSImage(named: "GeoMenuTemplate")
+            let mark = NSImage(named: "GeoLineMenuTemplate")
             mark?.size = NSSize(width: 20, height: 20)
             mark?.isTemplate = true
-            button.image = mark ?? NSImage(systemSymbolName: "globe", accessibilityDescription: "Show Geo")
-            button.setAccessibilityLabel("Show Geo")
-            button.toolTip = "Show Geo"
+            button.image = mark ?? NSImage(systemSymbolName: "globe", accessibilityDescription: "Show GeoLine")
+            button.setAccessibilityLabel("Show GeoLine")
+            button.toolTip = "Show GeoLine"
             button.target = self
             button.action = #selector(statusClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -57,6 +57,8 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
+        // A reopened window can become visible before macOS grants it focus.
+        updateDisplayActivity()
     }
 
     @objc private func statusClicked(_ sender: NSStatusBarButton) {
@@ -66,10 +68,10 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             return
         }
         let menu = NSMenu()
-        menu.addItem(withTitle: "Show Geo", action: #selector(showClock), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Show GeoLine", action: #selector(showClock), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Geo", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
+        menu.addItem(withTitle: "Quit GeoLine", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
         let bottom = sender.isFlipped ? sender.bounds.maxY : sender.bounds.minY
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: bottom), in: sender)
     }
@@ -84,13 +86,13 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             item.submenu = menu
             return menu
         }
-        let app = menu("Geo")
-        app.addItem(withTitle: "About Geo", action: #selector(showInfo), keyEquivalent: "").target = self
+        let app = menu("GeoLine")
+        app.addItem(withTitle: "About GeoLine", action: #selector(showInfo), keyEquivalent: "").target = self
         app.addItem(.separator())
         app.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
         app.addItem(.separator())
-        app.addItem(withTitle: "Hide Geo", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        app.addItem(withTitle: "Quit Geo", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: "Hide GeoLine", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: "Quit GeoLine", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = menu("Edit")
         edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
@@ -106,7 +108,7 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         let full = view.addItem(withTitle: "Enter Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
         full.keyEquivalentModifierMask = [.command, .control]
         let win = menu("Window")
-        win.addItem(withTitle: "Show Geo", action: #selector(showClock), keyEquivalent: "1").target = self
+        win.addItem(withTitle: "Show GeoLine", action: #selector(showClock), keyEquivalent: "1").target = self
         win.addItem(withTitle: "Minimize", action: #selector(NSWindow.miniaturize(_:)), keyEquivalent: "m")
         win.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         NSApp.windowsMenu = win

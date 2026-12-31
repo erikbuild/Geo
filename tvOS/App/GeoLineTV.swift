@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct GeoTV: App {
+struct GeoLineTV: App {
     @State private var clock: Clock?
     @State private var failure: String?
 
@@ -11,9 +11,9 @@ struct GeoTV: App {
                 if let clock {
                     Dashboard(clock: clock)
                 } else if let failure {
-                    Text("Could not open Geo. " + failure)
+                    Text("Could not open GeoLine. " + failure)
                 } else {
-                    ProgressView("Geo")
+                    ProgressView("GeoLine")
                 }
             }
             .preferredColorScheme(.dark)
@@ -21,7 +21,7 @@ struct GeoTV: App {
                 guard clock == nil else { return }
                 do { clock = try Clock() } catch {
                     failure = String(describing: error)
-                    print("Geo start failed", error)
+                    print("GeoLine start failed", error)
                 }
             }
         }
@@ -118,7 +118,7 @@ struct Header: View {
         ZStack {
             HStack(spacing: 14) {
                 Image("Mark").resizable().frame(width: 61, height: 61)
-                Text("Geo").font(.system(size: 51, weight: .bold, design: .rounded)).tracking(-2)
+                Text("GeoLine").font(.system(size: 51, weight: .bold, design: .rounded)).tracking(-2)
                 Spacer()
                 Button {
                     clock.push(.satellites)
