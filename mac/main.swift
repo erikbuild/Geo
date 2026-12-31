@@ -5,6 +5,8 @@ import WebKit
 final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate {
     private var window: NSWindow!
     private var webView: WKWebView!
+    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let awakeItem = NSMenuItem(title: "Keep Display Awake", action: #selector(toggleAwake(_:)), keyEquivalent: "")
     private var awake: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -31,13 +33,41 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         window.isReleasedWhenClosed = false
         window.center()
         window.setFrameAutosaveName("GeoClock")
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        if let button = statusItem.button {
+            button.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "Show Geo")
+            button.toolTip = "Show Geo"
+            button.target = self
+            button.action = #selector(statusClicked(_:))
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        }
         guard let file = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") else {
             NSApplication.shared.terminate(nil)
             return
         }
         webView.loadFileURL(file, allowingReadAccessTo: file.deletingLastPathComponent())
+        showClock()
+    }
+
+    @objc private func showClock() {
+        if NSApp.isHidden { NSApp.unhide(nil) }
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+    }
+
+    @objc private func statusClicked(_ sender: NSStatusBarButton) {
+        let event = NSApp.currentEvent
+        guard event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true else {
+            showClock()
+            return
+        }
+        let menu = NSMenu()
+        menu.addItem(withTitle: "Show Geo", action: #selector(showClock), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Quit Geo", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
+        let bottom = sender.isFlipped ? sender.bounds.maxY : sender.bounds.minY
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: bottom), in: sender)
     }
 
     private func makeMenu() {
@@ -65,26 +95,34 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         edit.addItem(.separator())
         edit.addItem(withTitle: "Find Location…", action: #selector(find), keyEquivalent: "f").target = self
         let view = menu("View")
-        view.addItem(withTitle: "Keep Display Awake", action: #selector(toggleAwake(_:)), keyEquivalent: "").target = self
+        awakeItem.target = self
+        view.addItem(awakeItem)
         view.addItem(withTitle: "Always on Top", action: #selector(toggleFront(_:)), keyEquivalent: "").target = self
         view.addItem(.separator())
         let full = view.addItem(withTitle: "Enter Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
         full.keyEquivalentModifierMask = [.command, .control]
         let win = menu("Window")
+        win.addItem(withTitle: "Show Geo", action: #selector(showClock), keyEquivalent: "1").target = self
         win.addItem(withTitle: "Minimize", action: #selector(NSWindow.miniaturize(_:)), keyEquivalent: "m")
         win.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         NSApp.windowsMenu = win
     }
 
     @objc private func toggleAwake(_ sender: NSMenuItem) {
-        if let awake {
-            ProcessInfo.processInfo.endActivity(awake)
-            self.awake = nil
-        } else {
+        sender.state = sender.state == .on ? .off : .on
+        updateDisplayActivity()
+    }
+
+    private func updateDisplayActivity(closing: Bool = false) {
+        let showing = !closing && window.isVisible && !window.isMiniaturized && !NSApp.isHidden
+        if showing && awakeItem.state == .on {
+            guard awake == nil else { return }
             awake = ProcessInfo.processInfo.beginActivity(options: [.idleDisplaySleepDisabled],
                                                           reason: "Show the world clock continuously")
+        } else if let awake {
+            ProcessInfo.processInfo.endActivity(awake)
+            self.awake = nil
         }
-        sender.state = awake == nil ? .off : .on
     }
 
     @objc private func toggleFront(_ sender: NSMenuItem) {
@@ -92,9 +130,13 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         sender.state = window.level == .floating ? .on : .off
     }
 
-    @objc private func showSettings() { webView.evaluateJavaScript("document.getElementById('settingsButton').click()") }
-    @objc private func showInfo() { webView.evaluateJavaScript("document.getElementById('info').click()") }
-    @objc private func find() { webView.evaluateJavaScript("document.getElementById('findButton').click()") }
+    private func showPanel(_ button: String) {
+        showClock()
+        webView.evaluateJavaScript("document.getElementById('\(button)').click()")
+    }
+    @objc private func showSettings() { showPanel("settingsButton") }
+    @objc private func showInfo() { showPanel("info") }
+    @objc private func find() { showPanel("findButton") }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, message.body as? String == "fullscreen" else { return }
@@ -119,7 +161,18 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func windowWillClose(_ notification: Notification) { updateDisplayActivity(closing: true) }
+    func windowDidMiniaturize(_ notification: Notification) { updateDisplayActivity() }
+    func windowDidDeminiaturize(_ notification: Notification) { updateDisplayActivity() }
+    func windowDidBecomeKey(_ notification: Notification) { updateDisplayActivity() }
+    func applicationDidHide(_ notification: Notification) { updateDisplayActivity() }
+    func applicationDidUnhide(_ notification: Notification) { updateDisplayActivity() }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showClock()
+        return false
+    }
 }
 
 let application = NSApplication.shared
