@@ -26,6 +26,7 @@ private struct ClockView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.add(context.coordinator, name: "geoline")
+        configuration.userContentController.addScriptMessageHandler(HamsFeed(), contentWorld: .page, name: "hamsat")
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = context.coordinator
         view.isOpaque = false

@@ -224,6 +224,7 @@ struct Earth: View {
 
     private func drawRoutes(_ c: inout GraphicsContext) {
         if let route = frame.route { curve(&c, route.points, .sea, dash: [12, 7]) }
+        for link in frame.links { curve(&c, link, .gold, dash: [8, 5]) }
         if let orbit = frame.detail {
             curve(&c, orbit.track, .sea)
             curve(&c, orbit.ring, (clock.selected?.point?.elevation ?? -90) >= 0 ? .live : .sea, dash: [6, 6])
@@ -355,6 +356,11 @@ struct Earth: View {
             }
         }
         if let destination = clock.destination { label(pixel(destination.point), destination.name, .sea) }
+        if let alert = clock.activation, alert.preview != nil {
+            for site in alert.sites {
+                label(pixel(Point(lat: site.lat, lon: site.lon)), site.name, .gold)
+            }
+        }
         if layers.contains(.home) && clock.destination != settings.home {
             label(pixel(settings.home.point), settings.station, .gold)
         }

@@ -38,9 +38,13 @@ const Orbits = (() => {
     'MEAN_MOTION_DDOT',
   ];
 
-  function record(row) {
+  function record(row, includeOther = false) {
     if (!row || !fields.every((k) => Number.isFinite(row[k]))) return null;
-    const sat = list.find((s) => s.id === row.NORAD_CAT_ID);
+    let sat = list.find((s) => s.id === row.NORAD_CAT_ID);
+    // Hams.at can announce spacecraft outside the hand-picked map list.
+    // Keep those elements for previews without enabling new markers by default.
+    if (!sat && includeOther === true && Number.isSafeInteger(row.NORAD_CAT_ID) && row.NORAD_CAT_ID > 0)
+      sat = { id: row.NORAD_CAT_ID, name: 'NORAD ' + row.NORAD_CAT_ID, mode: row.MEAN_MOTION < 2 ? 'GEO' : '' };
     if (!sat || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z?$/.test(row.EPOCH)) return null;
     const epoch = Date.parse(row.EPOCH.endsWith('Z') ? row.EPOCH : row.EPOCH + 'Z');
     const motion = row.MEAN_MOTION;
@@ -57,7 +61,7 @@ const Orbits = (() => {
     return position(orbit, epoch) ? orbit : null;
   }
 
-  function parseCSV(csv) {
+  function parseCSV(csv, includeOther = false) {
     const [header, ...lines] = csv.trim().split(/\r?\n/);
     const columns = header.split(',');
     const indices = ['EPOCH', ...fields].map((k) => columns.indexOf(k));
@@ -71,7 +75,7 @@ const Orbits = (() => {
       fields.forEach((k, i) => {
         data[k] = Number(cells[indices[i + 1]]);
       });
-      const orbit = record(data);
+      const orbit = record(data, includeOther);
       if (orbit) records.push(orbit);
     }
     return records;
@@ -105,19 +109,20 @@ const Orbits = (() => {
     return p;
   }
 
+  function crossing(elevation, below, above) {
+    while (Math.abs(above - below) > 500) {
+      const middle = (above + below) / 2;
+      if (elevation(middle) >= 0) above = middle;
+      else below = middle;
+    }
+    return Math.round((below + above) / 2);
+  }
+
   // A pass is a continuous interval above the station's geometric horizon.
   // Bracket crossings on a 30s grid, then refine both times to within a second.
   function nextPass(orbit, ms, home) {
     if (!orbit || orbit.mode === 'GEO') return null;
     const elevation = (t) => position(orbit, t, home)?.elevation;
-    const crossing = (below, above) => {
-      while (Math.abs(above - below) > 500) {
-        const middle = (above + below) / 2;
-        if (elevation(middle) >= 0) above = middle;
-        else below = middle;
-      }
-      return Math.round((below + above) / 2);
-    };
     const end = Math.min(ms + day, orbit.epoch + maxAge);
     let time = ms;
     const initial = elevation(ms);
@@ -129,19 +134,37 @@ const Orbits = (() => {
     }
     while (time < end && elevation(time) < 0) time += 30000;
     if (time > end || !(elevation(time) >= 0)) return null;
-    const rise = crossing(time - 30000, time);
+    const rise = crossing(elevation, time - 30000, time);
     while (time < rise + hour && elevation(time) >= 0) time += 30000;
     if (elevation(time) == null || elevation(time) >= 0) return null;
-    const set = crossing(time, time - 30000);
-    let a = rise,
-      b = set;
+    const set = crossing(elevation, time, time - 30000);
+    const peak = maximum(elevation, rise, set);
+    return { rise, peak, set, max: elevation(peak) };
+  }
+
+  function maximum(elevation, a, b) {
     while (b - a > 500) {
       const d = (b - a) / 3;
       if (elevation(a + d) > elevation(b - d)) b -= d;
       else a += d;
     }
-    const peak = Math.round((a + b) / 2);
-    return { rise, peak, set, max: elevation(peak) };
+    return Math.round((a + b) / 2);
+  }
+
+  // Intersect an operator's scheduled pass with the home horizon. A local
+  // maximum may fall outside the alert, so include both endpoints as candidates.
+  function overlap(orbit, start, end, home) {
+    if (!(end > start) || !position(orbit, start) || !position(orbit, end)) return null;
+    const elevation = (t) => position(orbit, t, home)?.elevation;
+    const first = elevation(start), last = elevation(end);
+    let peak = maximum(elevation, start, end);
+    if (first > elevation(peak)) peak = start;
+    if (last > elevation(peak)) peak = end;
+    const max = elevation(peak);
+    if (!(max >= 0)) return null;
+    const rise = first >= 0 ? start : crossing(elevation, start, peak);
+    const set = last >= 0 ? end : crossing(elevation, end, peak);
+    return { rise, set, peak, max };
   }
 
   function track(orbit, ms) {
@@ -187,7 +210,7 @@ const Orbits = (() => {
         if (last <= now && last > this.attempt) this.attempt = last;
         const saved = JSON.parse(localStorage.getItem(cacheKey));
         if (saved?.checked > this.checked && saved.checked <= now && Array.isArray(saved.rows)) {
-          if (this.merge(saved.rows.map(record))) {
+          if (this.merge(saved.rows.map((row) => record(row, true)))) {
             this.checked = saved.checked;
             this.failed = false;
           }
@@ -228,7 +251,7 @@ const Orbits = (() => {
           signal: AbortSignal.timeout(15000),
         });
         if (!response.ok) throw Error('Orbit feed unavailable');
-        const records = parseCSV(await response.text()).filter(
+        const records = parseCSV(await response.text(), true).filter(
           (r) => r.epoch <= now + day && r.epoch >= now - maxAge
         );
         if (!this.merge(records)) throw Error('No usable elements');
@@ -249,6 +272,6 @@ const Orbits = (() => {
     }
   }
 
-  return { list, feed, maxAge, parseCSV, Catalog, position, nextPass, track, footprint };
+  return { list, feed, maxAge, parseCSV, Catalog, position, nextPass, overlap, track, footprint };
 })();
 if (typeof module !== 'undefined') module.exports = Orbits;

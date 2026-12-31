@@ -15,6 +15,8 @@ struct RemotePanel: View {
         case .layers: "Map layers"
         case .time: "Time travel"
         case .satellites: "Ham satellites"
+        case .activations: "Hams.at activations"
+        case .activation(let a): a.call + " · " + a.satellite
         case .satellite: clock.selected?.name ?? "Satellite"
         case .find(.home): "Home station"
         case .find(.find): "Find on map"
@@ -40,6 +42,8 @@ struct RemotePanel: View {
                     case .layers: layers
                     case .time: time
                     case .satellites: satellites
+                    case .activations: activations
+                    case .activation(let alert): activation(alert)
                     case .satellite: satellite
                     case .find(let target): search(target)
                     case .place(let place, let index): location(place, index)
@@ -64,6 +68,8 @@ struct RemotePanel: View {
             switch screen {
             case .controls: focus = "time"
             case .satellites: focus = "sat-layer"
+            case .activations: focus = "hams-local"
+            case .activation: focus = "alert-back"
             case .satellite: focus = frame.detail?.pass != nil ? "peak" : "sat-visible"
             case .layers: focus = Layer.satellites.rawValue
             case .time: focus = "lapse"
@@ -202,6 +208,7 @@ struct RemotePanel: View {
         action("Show on map", id: "sat-layer", active: settings.layers.contains(.satellites)) {
             clock.toggle(.satellites)
         }
+        action("Hams.at activations", icon: "calendar", id: "alerts") { clock.push(.activations) }
         caption("Elevation from " + settings.station)
         ForEach(frame.satellites) { bird in
             let enabled = settings.satellites.contains(bird.id)
@@ -229,6 +236,74 @@ struct RemotePanel: View {
         )
     }
     private func degrees(_ v: Double) -> String { String(format: "%.1f°", v) }
+
+    @ViewBuilder private var activations: some View {
+        let now = Date.now.timeIntervalSince1970 * 1000
+        let items = clock.alerts.items.filter { !clock.localOnly || ($0.overlap?.set ?? 0) > now }
+        action("In range of " + settings.home.grid, id: "hams-local", active: clock.localOnly) {
+            clock.localOnly.toggle()
+        }
+        if clock.alerts.checked > 0 {
+            let minutes = max(0, Int((now - clock.alerts.checked) / 60_000))
+            caption("Upcoming · " + (minutes < 1 ? "Updated now" : "Saved \(minutes) min ago"))
+            if items.isEmpty {
+                note(clock.alerts.items.isEmpty ? "No upcoming activations announced."
+                    : "No predicted overlaps. Turn off the filter to see all alerts.")
+            }
+        } else {
+            note(clock.checkingAlerts ? "Checking Hams.at…" : "No recent schedule available.")
+        }
+        ForEach(items) { a in
+            let inRange = (a.overlap?.set ?? 0) > now
+            Button {
+                clock.push(.activation(a))
+            } label: {
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack {
+                        Text(a.call).bold()
+                        Spacer()
+                        Text(a.satellite)
+                        Image(systemName: "chevron.right").font(.system(size: 18))
+                    }
+                    Text(a.grids + (a.radio.isEmpty ? "" : " · " + a.radio)).font(.system(size: 22))
+                    Text((a.start <= now ? "Scheduled now · " : "") + a.schedule)
+                        .monospacedDigit().font(.system(size: 22))
+                    Label(inRange ? a.visibility : a.overlap != nil ? "Local window ended" : a.visibility,
+                          systemImage: inRange ? "arrow.up.right" : "minus")
+                        .font(.system(size: 21, weight: .medium)).opacity(0.85)
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.vertical, 18).padding(.horizontal, 22).contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("activation-" + a.id)
+        }
+        note("Hams.at lists planned activity. An arrow marks a pass above your station’s horizon. Reception is not guaranteed.")
+    }
+
+    @ViewBuilder private func activation(_ a: Activation) -> some View {
+        caption("Hams.at · Planned activation")
+        Text(a.grids).foregroundStyle(Color.gold)
+        Text(a.schedule).monospacedDigit()
+        if !a.radio.isEmpty { Text(a.radio).foregroundStyle(Color.sea) }
+        if !a.comment.isEmpty { note(a.comment) }
+        Divider()
+        caption("From " + settings.station)
+        Text(a.visibility).foregroundStyle(a.overlap != nil ? Color.live : Color.muted)
+        if let point = clock.selected?.point {
+            pair("Preview", a.previewTime, color: .gold)
+            pair("Azimuth · true", degrees(point.azimuth))
+            pair("Elevation", degrees(point.elevation))
+            pair("Slant range", settings.distance(point.range))
+            note("Gold marks the announced grid. The dashed ring is the satellite’s radio horizon.")
+        }
+        action("All activations", icon: "calendar", id: "alert-back") { clock.back() }
+        if clock.simulated {
+            action("Go live", icon: "dot.radiowaves.left.and.right") {
+                clock.dismiss()
+                clock.travel(to: nil)
+            }
+        }
+    }
 
     @ViewBuilder private var satellite: some View {
         if let s = clock.selected {
@@ -338,7 +413,7 @@ struct RemotePanel: View {
         )
         caption("Data and software")
         note(
-            "NASA Earth Observatory, NASA SVS / LROC, Natural Earth, GeoNames (CC BY 4.0), Astronomy Engine, tz-lookup, satellite.js, CelesTrak and AMSAT."
+            "NASA Earth Observatory, NASA SVS / LROC, Natural Earth, GeoNames (CC BY 4.0), Astronomy Engine, tz-lookup, satellite.js, Hams.at, CelesTrak and AMSAT."
         )
         note("Source and full credits at github.com/erikbuild/GeoLine")
     }

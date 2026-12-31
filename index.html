@@ -21,6 +21,8 @@
     <script defer src="assets/borders.js"></script>
     <script defer src="src/geoline.js"></script>
     <script defer src="src/orbits.js"></script>
+    <script defer src="src/activations.js"></script>
+    <script defer src="src/hams.js"></script>
     <script defer src="src/atlas.js"></script>
     <script defer src="src/app.js"></script>
   </head>
@@ -203,11 +205,25 @@
           <svg><use href="#close" /></svg>
         </button>
       </div>
-      <label class="row">Show on map<input type="checkbox" role="switch" id="satEnabled" /></label>
-      <h3 class="satHead"><span>Satellite</span><span>Elevation</span></h3>
-      <div id="satList"></div>
-      <p id="satSource"></p>
-      <p class="satHint">Select a name for pass times and pointing angles from your home station.</p>
+      <div class="segments" aria-label="Satellite views" role="group">
+        <button id="trackingTab" aria-pressed="true">Tracking</button>
+        <button id="hamsTab" aria-pressed="false">Hams.at <span id="hamsCount"></span></button>
+      </div>
+      <section id="hamsPanel" hidden>
+        <label class="row">In range of <b id="hamsHome"></b><input type="checkbox" role="switch" id="hamsLocal" /></label>
+        <div class="satHead"><h3>Upcoming activations</h3><span id="hamsStatus" role="status"></span></div>
+        <div id="hamsList"></div>
+        <p id="hamsEmpty"></p>
+        <p class="satHint">Times are UTC. Green windows show when the satellite is above your horizon during a planned activation. Activity is unconfirmed.</p>
+        <a class="hamsLink" href="https://hams.at/" target="_blank" rel="noopener noreferrer">View Hams.at ↗</a>
+      </section>
+      <section id="trackingPanel">
+        <label class="row">Show on map<input type="checkbox" role="switch" id="satEnabled" /></label>
+        <h3 class="satHead"><span>Satellite</span><span>Elevation</span></h3>
+        <div id="satList"></div>
+        <p id="satSource"></p>
+        <p class="satHint">Select a name for pass times and pointing angles from your home station.</p>
+      </section>
     </div>
     <div id="satDetails" class="panel" role="dialog" aria-label="Satellite details" hidden>
       <div class="panelTitle">
@@ -220,6 +236,15 @@
         </button>
       </div>
       <p id="satAlias"></p>
+      <section id="hamsPreview" hidden>
+        <h3>Hams.at · Planned activation</h3>
+        <strong id="hamsOperator"></strong>
+        <p id="hamsWindow"></p>
+        <p id="hamsOverlap"></p>
+        <p id="hamsRadio"></p>
+        <p id="hamsComment"></p>
+        <a class="hamsLink" id="hamsUrl" target="_blank" rel="noopener noreferrer">Open alert ↗</a>
+      </section>
       <div id="satData">
         <div class="coordinates"><b id="satGrid"></b><span id="satCoords"></span></div>
         <div class="satHead">
@@ -371,7 +396,8 @@
       <p>
         Satellite symbols mark predicted ground positions. Green indicates a satellite above your station’s
         horizon. Orbits use CelesTrak data within seven days of its epoch. Downlinks are nominal and do not
-        indicate on-air activity.
+        indicate on-air activity. Hams.at supplies planned activations. GeoLine estimates which passes
+        overlap your horizon using your saved home station.
       </p>
       <h3>Keyboard</h3>
       <dl>

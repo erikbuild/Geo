@@ -154,6 +154,7 @@
   const catalog = new Orbits.Catalog(ORBIT_SEED);
   const positions = new Map();
   let trackingId = null,
+    activation = null,
     passCache = null,
     track = [];
 
@@ -233,6 +234,7 @@
       satellites,
       tracked,
       track,
+      sites: activation && current >= activation.start && current <= activation.end ? activation.sites : [],
       beacon: prefs.layers.beacons ? beaconAt(current) : null,
     });
   }
@@ -361,8 +363,14 @@
       repaint();
     }
     if (activePanel === 'satDetails') {
+      const preview = activation;
+      activation = null;
       trackingId = passCache = null;
       track = [];
+      if (preview && !live && current === preview.preview) {
+        preview.restore === null ? goLive() : travel(preview.restore);
+        if (preview.resume) setPlaying(true);
+      }
       repaint();
     }
     for (const id of ['layerButton', 'settingsButton', 'satButton'])
@@ -510,9 +518,27 @@
     prefs.layers.satellites = $('satEnabled').checked;
     applySettings();
   };
+  const hams = new HamsPanel(catalog, () => prefs.home, (alert) => {
+    const restore = live ? null : current;
+    const resume = playing;
+    travel(alert.preview);
+    inspectSatellite(alert.number, { ...alert, restore, resume });
+  });
+  function refreshAlerts() {
+    if (activePanel === 'satPanel' && !document.hidden) {
+      hams.render();
+      hams.refresh();
+    }
+  }
+  setInterval(refreshAlerts, 60000);
+  window.addEventListener('online', refreshAlerts);
+  document.addEventListener('visibilitychange', refreshAlerts);
   function toggleSatellites() {
+    const fromAlert = !!activation;
     toggle('satPanel');
     if (activePanel === 'satPanel') {
+      hams.choose(fromAlert);
+      hams.refresh();
       refresh(true);
       syncOrbits();
     }
@@ -534,7 +560,10 @@
       !(prefs.layers.satellites || trackingId || activePanel === 'satPanel')
     )
       return;
-    if (await catalog.refresh()) refresh(true);
+    if (await catalog.refresh()) {
+      refresh(true);
+      if (activePanel === 'satPanel') hams.render();
+    }
   }
   window.addEventListener('online', syncOrbits);
   setInterval(syncOrbits, 900000);
@@ -554,6 +583,10 @@
       }
     }
     const limited = positions.size < Orbits.list.length;
+    if (activation && !positions.has(activation.number)) {
+      const p = Orbits.position(catalog.orbits.get(activation.number), current, prefs.home);
+      if (p) positions.set(p.id, { ...p, name: activation.satellite });
+    }
     $('satButton').classList.toggle('limited', prefs.layers.satellites && (old || limited));
     if (activePanel === 'satPanel') {
       let status = (catalog.failed ? 'Last saved' : 'CelesTrak') + ' · ' + stamp(catalog.checked);
@@ -578,14 +611,27 @@
       atlas.focus(p);
     $('satDetails').classList.toggle('east', atlas.x(p.lon) < atlas.w / 2);
   }
-  function inspectSatellite(id) {
-    openPanel('satDetails');
-    trackingId = id;
+  function inspectSatellite(id, alert = null) {
     const satellite = Orbits.list.find((s) => s.id === id);
-    text('satName', satellite.name);
-    text('satAlias', satellite.alias + ' · ' + satellite.id);
+    if (!satellite && !alert) return;
+    openPanel('satDetails');
+    activation = alert;
+    trackingId = id;
+    text('satName', alert?.satellite ?? satellite.name);
+    text('satAlias', (satellite?.alias ?? 'NORAD') + ' · ' + id);
     text('satHome', 'From ' + (prefs.call || prefs.home.name));
-    text('satRadio', satellite.mode + ' · Nominal downlink ' + satellite.downlink + ' MHz');
+    hide('satRadio', !satellite);
+    if (satellite) text('satRadio', satellite.mode + ' · Nominal downlink ' + satellite.downlink + ' MHz');
+    hide('hamsPreview', !alert);
+    if (alert) {
+      text('hamsOperator', alert.call + ' · ' + alert.grids);
+      text('hamsWindow', alert.schedule);
+      text('hamsRadio', alert.radio);
+      text('hamsComment', alert.comment);
+      text('hamsOverlap', (alert.overlap ? 'In range ' : '') + alert.visibility);
+      $('hamsOverlap').classList.toggle('above', !!alert.overlap);
+      $('hamsUrl').href = alert.url;
+    }
     refresh(true);
     positionSatellitePanel();
     syncOrbits();
@@ -623,9 +669,12 @@
     text('passTitle', fixed ? 'Geostationary' : above ? 'Current pass' : 'Next pass');
     // Cache the pass until loss of signal. Skip the day-long search during fast playback.
     if (playing || fixed) passCache = null;
-    else if (passCache?.orbit !== orbit || current < passCache.from || current >= passCache.until) {
+    else if (
+      passCache?.orbit !== orbit || passCache.home !== prefs.home ||
+      current < passCache.from || current >= passCache.until
+    ) {
       const pass = Orbits.nextPass(orbit, current, prefs.home);
-      passCache = { orbit, pass, from: current, until: pass?.set ?? current + 300000 };
+      passCache = { orbit, home: prefs.home, pass, from: current, until: pass?.set ?? current + 300000 };
     }
     const pass = passCache?.pass;
     hide('passData', !pass);
@@ -872,6 +921,10 @@
     refresh(true);
   }
   function goLive() {
+    if (activation) {
+      activation = null;
+      closePanel();
+    }
     setPlaying(false);
     live = true;
     hide('timePanel', true);
@@ -949,7 +1002,7 @@
       return;
     }
     if (activePanel && e.key === 'Tab') {
-      const controls = [...$(activePanel).querySelectorAll('button,select,input')].filter(
+      const controls = [...$(activePanel).querySelectorAll('button,select,input,a[href]')].filter(
         (el) => el.offsetWidth > 0
       );
       const first = controls[0],

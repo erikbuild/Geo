@@ -10,8 +10,10 @@
 		040076D399394736F25CB148 /* Engine.js in Resources */ = {isa = PBXBuildFile; fileRef = D7BE78AA1DC595BE17AD794C /* Engine.js */; };
 		0D47A00395D041FBE687D3BA /* GeoLineApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07ADDB93E933B6E3ABC16C85 /* GeoLineApp.swift */; };
 		1CE299499A7FDE6083D3101C /* GeoLineTVUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BAD886D47C200A11D7B26D0 /* GeoLineTVUITests.swift */; };
+		271079570ADD11694BCF5AE7 /* Hams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83498FF216878CF54EE51FE8 /* Hams.swift */; };
 		32013F8E779C68DD4CD7CE26 /* CREDITS.md in Resources */ = {isa = PBXBuildFile; fileRef = 48B6FA92B3AC6A3A2A844DAC /* CREDITS.md */; };
 		3ED6FEFB81EF3F478CA99948 /* style.css in Resources */ = {isa = PBXBuildFile; fileRef = F4EF69D1FF86E8733DCA4F44 /* style.css */; };
+		3FD9EC3084A97C15974A043D /* Hams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83498FF216878CF54EE51FE8 /* Hams.swift */; };
 		411FF6E1E7DA0B2398B68121 /* src in Resources */ = {isa = PBXBuildFile; fileRef = D46EFF73F95388920241F743 /* src */; };
 		4C1A9A7AB1D243290F7C01FA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 67AE4720EC5B69A322412E54 /* Assets.xcassets */; };
 		4EE83EE09759BA55525226B0 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = C62251F8CE4F6AF1C7FBBC33 /* index.html */; };
@@ -56,6 +58,7 @@
 		6797996D158BAA6814A320A0 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		67AE4720EC5B69A322412E54 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6BAD886D47C200A11D7B26D0 /* GeoLineTVUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoLineTVUITests.swift; sourceTree = "<group>"; };
+		83498FF216878CF54EE51FE8 /* Hams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hams.swift; sourceTree = "<group>"; };
 		96DA343C2935A3505EA990C3 /* GeoLineTV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoLineTV.swift; sourceTree = "<group>"; };
 		9E70BB22BE0455EB2F382BA4 /* RemotePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePanel.swift; sourceTree = "<group>"; };
 		AEC3D15B76D0CA5F0C9304F6 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
@@ -100,11 +103,20 @@
 				C62251F8CE4F6AF1C7FBBC33 /* index.html */,
 				D46EFF73F95388920241F743 /* src */,
 				F4EF69D1FF86E8733DCA4F44 /* style.css */,
+				5B00E431CE19E68FF4BB74BA /* Apple */,
 				958834CAF9584A5F1D7E8582 /* Config */,
 				22919367A5C2C8115E0CE40F /* iOS */,
 				B95F7A5688CC119F824F7F57 /* tvOS */,
 				D9AF8995A659389846627AFF /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		5B00E431CE19E68FF4BB74BA /* Apple */ = {
+			isa = PBXGroup;
+			children = (
+				83498FF216878CF54EE51FE8 /* Hams.swift */,
+			);
+			path = Apple;
 			sourceTree = "<group>";
 		};
 		6A00C7A471FCAF8CED3436C0 /* App */ = {
@@ -319,6 +331,7 @@
 				8E94A569822C455C1A2D35D4 /* Clock.swift in Sources */,
 				C33FA8158556E15C99C5383D /* Earth.swift in Sources */,
 				7D102B1FC276A1940A302C54 /* GeoLineTV.swift in Sources */,
+				3FD9EC3084A97C15974A043D /* Hams.swift in Sources */,
 				8B743741123569E5ABA760B7 /* RemotePanel.swift in Sources */,
 				DF82FAF885390466061B65BD /* Twilight.metal in Sources */,
 			);
@@ -329,6 +342,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0D47A00395D041FBE687D3BA /* GeoLineApp.swift in Sources */,
+				271079570ADD11694BCF5AE7 /* Hams.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

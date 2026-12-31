@@ -56,6 +56,7 @@ var Television = (() => {
     .map(city)
     .filter(Boolean);
   const catalog = new Orbits.Catalog(ORBIT_SEED);
+  const activations = new Activations.Schedule();
   const json = JSON.stringify;
   const utc = (ms) => GeoLine.iso(ms).slice(11, 19);
   const date = new Intl.DateTimeFormat('en-GB', {
@@ -132,7 +133,7 @@ var Television = (() => {
       },
     };
   }
-  function frame(ms, settings, id, target, long, playing) {
+  function frame(ms, settings, id, target, long, playing, alert) {
     const { home, dials, band } = settings;
     const bucket = Math.floor(ms / 10000);
     if (bucket !== skyBucket) {
@@ -143,11 +144,15 @@ var Television = (() => {
       ...GeoLine.local(ms, p.zone),
       night: GeoLine.altitude(p, sky.sun) < -0.833,
     }));
-    const satellites = Orbits.list.map((s) => ({
+    let birds = Orbits.list;
+    if (id && alert && !birds.some((s) => s.id === id))
+      birds = [...birds, { id, name: alert.satellite, alias: 'NORAD ' + id, mode: '', downlink: '' }];
+    const satellites = birds.map((s) => ({
       ...s,
       point: Orbits.position(catalog.orbits.get(s.id), ms, home),
     }));
     const beacon = GeoLine.beaconAt(ms, band);
+    const point = alert && satellites.find((s) => s.id === id)?.point;
     return json({
       ms,
       utc: utc(ms),
@@ -155,6 +160,7 @@ var Television = (() => {
       sky,
       clocks,
       satellites,
+      links: point ? alert.sites.map((site) => sample(60, GeoLine.path(site, point, false).point)) : [],
       beacon,
       detail: detail(ms, home, id, playing),
       route: route(ms, home, target, long),
@@ -162,7 +168,7 @@ var Television = (() => {
   }
   function ingest(csv, checked) {
     if (checked <= catalog.checked || checked > Date.now() + 60000) return false;
-    const records = Orbits.parseCSV(csv).filter(
+    const records = Orbits.parseCSV(csv, true).filter(
       (r) => r.epoch <= checked + GeoLine.day && r.epoch >= checked - Orbits.maxAge
     );
     if (!catalog.merge(records)) return false;
@@ -173,6 +179,17 @@ var Television = (() => {
     search,
     frame,
     ingest,
+    ingestAlerts(text, now) {
+      try {
+        return json(activations.ingest(JSON.parse(text), now));
+      } catch {
+        return null;
+      }
+    },
+    alerts: (home, now) => json({
+      checked: now - activations.saved.checked <= Activations.maxAge ? activations.saved.checked : 0,
+      items: activations.upcoming(catalog, home, now),
+    }),
     feed: Orbits.feed,
     checked: () => catalog.checked,
     setup: () =>

@@ -765,6 +765,115 @@ dd {
   margin: 3px 0;
   padding-inline: 31px 26px;
 }
+/* Hams.at activation schedule */
+#satPanel:has(#hamsTab[aria-pressed='true']) {
+  width: min(395px, 100% - 24px);
+}
+#satPanel .segments {
+  margin: 10px 0 4px;
+}
+#satPanel .segments button {
+  font-size: 13px;
+  height: 34px;
+}
+#hamsCount,
+#satList .announced,
+.activation b {
+  color: var(--cyan);
+}
+#hamsCount:not(:empty),
+.activation b {
+  border-radius: 5px;
+  background: #74dfff18;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 630;
+}
+#hamsHome {
+  margin: 0 auto 0 6px;
+  color: var(--gold);
+}
+#hamsPanel .satHead {
+  padding: 12px 0 6px;
+  gap: 6px;
+}
+#hamsPanel h3 {
+  margin: 0;
+}
+#hamsStatus {
+  font-size: 11px;
+  color: var(--sub);
+}
+.activation {
+  display: grid;
+  gap: 6px;
+  background: #0b1320;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.activation strong,
+.activation > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.activation strong {
+  color: var(--gold);
+  font-size: 16px;
+  letter-spacing: .02em;
+}
+.activation p,
+.activation small,
+#hamsPreview p {
+  color: var(--sub);
+  margin: 0;
+  font-size: 12px;
+}
+.activation .above,
+#hamsPreview .above {
+  color: var(--green);
+}
+.activation > div {
+  margin-top: 3px;
+}
+.activation button {
+  background: #203548;
+  color: var(--cyan);
+  min-height: 35px;
+  border-radius: 7px;
+  padding-inline: 10px;
+  font-weight: 600;
+}
+.activation button:hover {
+  background: #304c63;
+}
+.hamsLink {
+  display: inline-block;
+  padding-block: 7px;
+  font-size: 12px;
+  color: var(--cyan);
+  text-decoration: none;
+}
+.hamsLink:hover {
+  text-decoration: underline;
+}
+#hamsPreview {
+  border-left: 2px solid var(--gold);
+  padding-left: 12px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+#hamsPreview strong {
+  display: block;
+  margin: 5px 0 3px;
+  color: var(--gold);
+}
+
 #satList label {
   display: grid;
   place-items: center start;

@@ -90,6 +90,23 @@ final class GeoLineTVUITests: XCTestCase {
         select("satellites")
         XCTAssertTrue(app.buttons["sat-25544"].waitForExistence(timeout: 5))
         capture("satellites")
+        focus("alerts", .down, attempts: 2)
+        select("alerts")
+        XCTAssertTrue(app.buttons["hams-local"].waitForExistence(timeout: 5))
+        let alert = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'activation-'")).firstMatch
+        if alert.waitForExistence(timeout: 4) {
+            capture("Activations")
+            remote.press(.down)
+            remote.press(.select)
+            XCTAssertTrue(app.buttons["alert-back"].waitForExistence(timeout: 5))
+            capture("Activation preview")
+            select("alert-back")
+        }
+        select("hams-local")
+        XCTAssertEqual(app.buttons["hams-local"].value as? String, "On")
+        select("hams-local")
+        remote.press(.menu)
+        XCTAssertTrue(app.buttons["sat-layer"].waitForExistence(timeout: 5))
         focus("sat-25544", .down, attempts: 2)
         select("sat-25544")
         XCTAssertTrue(app.buttons["sat-visible"].waitForExistence(timeout: 5))

@@ -22,6 +22,14 @@ For a moving satellite, GeoLine looks for the current pass or the next one in 24
 
 GeoLine uses [CelesTrak amateur orbital elements](https://celestrak.org/NORAD/elements/table.php?GROUP=amateur) and computes positions locally with SGP4. While satellite tracking is in use, GeoLine checks for fresh elements every six hours. Your station and call sign stay on your device. Offline, it uses the last saved or bundled elements. Accuracy declines with time, especially after maneuvers. GeoLine hides a satellite when the displayed time is more than seven days from its orbit epoch, including during time travel.
 
+### Find a Hams.at activation
+
+Open **Satellites → Hams.at** to see what operators plan to work, including their callsigns, grids, modes, frequencies and UTC windows. Select **In range of** your grid to show only activations with time remaining above your horizon. The green window shows the predicted overlap and highest elevation during that window. Plans can change, and an overlap does not guarantee a contact.
+
+**Preview** moves the clock to the best elevation during the overlap, or to the middle of the announced pass if it stays below your horizon. The map marks the centers of the announced grids as approximate operator locations. Use Back to return to the schedule or **Go live** to resume the clock. An alert without usable orbital elements still shows the plan and a link to Hams.at.
+
+The apps read public [Hams.at alerts](https://hams.at/api/docs#description/introduction) without an account. Apple apps contact Hams.at directly. The website and portable clock use the public snapshot at [geoline.app](https://geoline.app/api/alerts.json). Refreshes run about every 15 minutes. During outages, GeoLine uses a saved schedule for up to 24 hours and removes ended activations based on real time, even in a simulation.
+
 ## Explore the map
 
 The gold curve marks the geometric horizon of the Sun. Night lights fade in through twilight. The Sun and Moon disks mark the points directly below them. The upper scale shows local mean solar time by longitude, which can differ from the clock used by a city.
@@ -90,13 +98,14 @@ The iPhone app runs the bundled clock in WebKit. Rotate to landscape for a wider
 * **Controls → Home station** accepts a city, Maidenhead grid or coordinates. **Controls → Map layers** includes the optional **Gall–Peters (experimental)** projection, the gray line, Maidenhead fields, Follow the Sun and the beacon schedule.
 * GeoLine keeps the display awake by default while the TV app is active. Turn off **Controls → Keep display awake** to allow the usual screen saver. Leaving GeoLine restores normal idle behavior.
 * Select a satellite to follow it on the map. A chevron at the top or bottom of the map points to a satellite beyond the visible latitudes. **View peak** previews the current or next pass. **Go live** returns to the present.
+* Open **Satellites → Hams.at activations** and select an operator to preview a pass. An arrow marks a predicted overlap. **Back** returns to the list and restores the previous clock.
 * **Play/Pause** starts or pauses time lapse. **Controls → Time travel** steps the clock by 15 minutes, one hour or one day. Use **Back** for the previous screen or **Return to map** to close the controls.
 
-The native TV app uses SwiftUI and Metal. JavaScriptCore runs the same local astronomy and radio calculations as the web clock. GeoLine bundles its map and data. Only satellite element refreshes use the network. Apple TV settings are stored on that device.
+The native TV app uses SwiftUI and Metal. JavaScriptCore runs the same local astronomy and radio calculations as the web clock. GeoLine bundles its map and data. Refreshing orbital elements and Hams.at alerts uses the network. Apple TV settings are stored on that device.
 
 ## Development
 
-The web app is static. GitHub Pages serves the repository root on `main` at [geoline.app](https://geoline.app/). The committed assets are ready to use.
+The web app is static. The [Pages workflow](.github/workflows/pages.yml) publishes `main` to [geoline.app](https://geoline.app/) on push, manual dispatch and a 15-minute schedule. GitHub can delay scheduled runs. The workflow writes a limited public alert snapshot to the deployment artifact only. No operator schedules or API keys are stored in the repository. Run `node scripts/hams.cjs` to build a snapshot locally in `build/site/api/alerts.json`.
 
 ```sh
 npm ci

@@ -97,6 +97,13 @@ struct Dashboard: View {
                 try? await Task.sleep(for: .seconds(900))
             }
         }
+        .task(id: phase == .active && clock.panel == .activations) {
+            guard phase == .active && clock.panel == .activations else { return }
+            while !Task.isCancelled {
+                await clock.refreshAlerts()
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
     }
 
     private var world: some View {

@@ -6,9 +6,82 @@ const seed = require('../assets/orbits.js');
 
 const input = process.argv[2] || 'index.html';
 const url = input.startsWith('https://') ? input : pathToFileURL(input).href;
+
+async function testActivations(browser) {
+  const { alert, now, pass } = require('./alert-fixture.cjs');
+  const other = {
+    ...alert, id: '22222222-2222-4222-8222-222222222222', satellite: { name: 'Other', number: 99999 },
+  };
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(7000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.clock.setFixedTime(new Date(now));
+  await page.route('https://celestrak.org/**', (r) => r.abort());
+  let requests = 0;
+  await page.route('**/api/alerts.json', (r) => {
+    requests++;
+    return requests === 1 ? r.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: { checked: now, data: [alert, other] },
+    }) : r.abort();
+  });
+  await page.goto(url, { timeout: 35000 });
+  await page.waitForSelector('#zoomOut:disabled', { timeout: 15000 });
+  const click = (q) => page.locator(q).first().click();
+  const read = (q) => page.locator(q).first().textContent();
+  const open = async () => {
+    await click('#satButton');
+    await click('#hamsTab');
+    await page.waitForSelector('.activation');
+  };
+  await open();
+  assert.equal(await read('#hamsCount'), '2');
+  assert.equal(await page.locator('.activation').count(), 2);
+  assert.equal(await page.locator('.activation button').count(), 1);
+  assert.equal(await page.locator('.activation img').count(), 0);
+  assert.equal(await read('.activation p'), alert.comment);
+  assert.match(await read('#inspect-25544 em'), /1 alert/);
+  assert.match(await read('#hamsList'), /Orbit unavailable/);
+  await click('#hamsLocal');
+  assert.equal(await page.locator('.activation').count(), 1);
+  await click('.activation button');
+  assert.equal(await read('#satName'), 'ISS');
+  assert.equal(await read('#hamsOperator'), 'TEST/P · FN31PR / FN32');
+  assert.equal(await page.locator('#hamsUrl').getAttribute('href'), 'https://hams.at/alerts/' + alert.id);
+  assert.equal(await read('#satVisible'), 'Above horizon');
+  assert.ok(Math.abs(Date.parse(await page.locator('#utcTime').getAttribute('datetime')) - pass.peak) < 1100);
+  await click('#satBack');
+  assert.ok(await page.isVisible('#hamsPanel'));
+  assert.ok(!(await page.isVisible('#timePanel')));
+  await page.keyboard.press('Escape');
+  await click('#travel');
+  await page.fill('#travelTime', '10:33');
+  const before = await read('#utcTime');
+  await open();
+  await click('.activation button');
+  await click('#satDetails .x');
+  assert.equal(await read('#utcTime'), before);
+  assert.equal(requests, 1);
+  await click('#liveButton');
+  await page.clock.setFixedTime(new Date(now + 16 * 60000));
+  await open();
+  await page.waitForFunction(() => document.querySelector('#hamsStatus').textContent.startsWith('Saved'));
+  assert.equal(requests, 2);
+  await page.keyboard.press('Escape');
+  await page.clock.setFixedTime(new Date(now + 25 * 3600000));
+  await click('#satButton');
+  await click('#hamsTab');
+  await page.waitForFunction(() => document.querySelector('#hamsStatus').textContent === 'Offline');
+  assert.equal(await page.locator('.activation').count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 async function run() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
+    await testActivations(browser);
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       timezoneId: 'America/Denver',
@@ -16,6 +89,7 @@ async function run() {
     const page = await context.newPage();
     // Exercise the offline snapshot, even when the real feed is newer.
     await page.route('https://celestrak.org/**', (request) => request.abort());
+    await page.route('**/api/alerts.json', (request) => request.abort());
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('response', (r) => {
@@ -301,7 +375,7 @@ async function run() {
     console.log(
       'UI passed for ' +
         input +
-        ' including live updates, satellites, pass previews, both projections, time travel, station, paths, beacons, settings persistence, gestures, fullscreen and 14 viewports.'
+        ' including live updates, satellites, Hams.at, pass previews, both projections, time travel, station, paths, beacons, settings persistence, gestures, fullscreen and 14 viewports.'
     );
   } finally {
     await browser.close();

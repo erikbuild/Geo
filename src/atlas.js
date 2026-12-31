@@ -679,10 +679,14 @@ class Atlas {
     this.grid(layers);
     if (layers.line) this.terminator(sky.sun);
     if (selected) this.route(selected, home, long);
-    if (tracked) this.orbitPath(tracked, track);
+    if (tracked) {
+      this.orbitPath(tracked, track);
+      for (const site of this.state.sites) this.route(tracked, site, false);
+    }
     if (layers.moon) this.body(sky.moon, sky.phase);
     if (layers.sun) this.body(sky.sun);
     if (selected) this.label(selected, 'target');
+    for (const site of this.state.sites) this.label(site, 'operator');
     const overlaps = (a, b) =>
       b && Math.hypot(GeoLine.wrap(a.lon - b.lon) * this.dx, this.y(a.lat) - this.y(b.lat)) < 18;
     if (beacon && !overlaps(beacon, selected)) this.label(beacon, 'beacon');

@@ -20,6 +20,22 @@ final class GeoLineUITests: XCTestCase {
         XCTAssertTrue(zoomOut.wait(for: \.isEnabled, toEqual: false, timeout: 5))
         capture("Portrait")
         satellites.tap()
+        let elements = clock.descendants(matching: .any)
+        let hams = elements.matching(NSPredicate(format: "label BEGINSWITH 'Hams.at'")).firstMatch
+        XCTAssertTrue(hams.waitForExistence(timeout: 5))
+        hams.tap()
+        XCTAssertTrue(elements.matching(NSPredicate(format: "label ==[c] 'Upcoming activations'"))
+            .firstMatch.waitForExistence(timeout: 5))
+        let preview = clock.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Preview '")).firstMatch
+        if preview.waitForExistence(timeout: 4) {
+            capture("Activations")
+            preview.tap()
+            XCTAssertTrue(clock.links.matching(NSPredicate(format: "label BEGINSWITH 'Open alert'"))
+                .firstMatch.waitForExistence(timeout: 4))
+            capture("Activation preview")
+            clock.buttons["All satellites"].tap()
+        }
+        elements["Tracking"].tap()
         let iss = clock.buttons.matching(NSPredicate(format: "label BEGINSWITH 'ISS'")).firstMatch
         XCTAssertTrue(iss.waitForExistence(timeout: 5))
         iss.tap()

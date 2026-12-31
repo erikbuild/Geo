@@ -21,6 +21,27 @@ struct Satellite: Identifiable, Decodable {
     let point: Position?
 }
 
+struct Activation: Identifiable, Hashable, Codable {
+    struct Site: Hashable, Codable {
+        let name: String
+        let lat, lon: Double
+    }
+    struct Window: Hashable, Codable {
+        let set: Double
+    }
+    let id, call, grids, satellite, schedule, radio, comment, visibility, previewTime: String
+    let number: Int
+    let sites: [Site]
+    let start: Double
+    let preview: Double?
+    let overlap: Window?
+}
+
+struct ActivationList: Decodable {
+    let checked: Double
+    let items: [Activation]
+}
+
 struct Snapshot: Decodable {
     struct Sky: Decodable {
         let sun, moon: Point
@@ -56,6 +77,7 @@ struct Snapshot: Decodable {
     let sky: Sky
     let clocks: [Dial]
     let satellites: [Satellite]
+    let links: [[Point]]
     let beacon: Beacon
     let detail: Tracking?
     let route: Route?
@@ -131,7 +153,7 @@ final class Engine {
         for path in [
             "assets/vendor/astronomy.js", "assets/vendor/timezone.js", "assets/vendor/sgp4.js",
             "assets/cities.js", "assets/borders.js", "assets/orbits.js", "src/geoline.js",
-            "src/orbits.js", "Engine.js",
+            "src/orbits.js", "src/activations.js", "Engine.js",
         ] {
             guard let url = Bundle.main.url(forResource: path, withExtension: nil) else {
                 throw EngineError.missing(path)
@@ -158,6 +180,21 @@ final class Engine {
     }
 
     private let defaults = UserDefaults.standard
+    private let alertsKey = "GeoLineTV.hams"
+
+    func restoreAlerts(now: Double) {
+        if let saved = defaults.string(forKey: alertsKey) {
+            _ = bridge.invokeMethod("ingestAlerts", withArguments: [saved, now])
+        }
+    }
+
+    func saveAlerts(_ text: String, now: Double) throws {
+        guard let result = bridge.invokeMethod("ingestAlerts", withArguments: [text, now]),
+            result.isString, let json = result.toString()
+        else { throw EngineError.failed("Invalid Hams.at response") }
+        defaults.set(json, forKey: alertsKey)
+    }
+
     private let cacheKey = "GeoLineTV.orbits"
     private struct Elements: Codable {
         let csv: String
@@ -205,6 +242,7 @@ enum PickerTarget: Hashable {
 }
 enum Panel: Hashable {
     case controls, layers, time, satellites
+    case activations, activation(Activation)
     case satellite(Int)
     case find(PickerTarget)
     case place(Place, Int?)
@@ -221,6 +259,10 @@ final class Clock: ObservableObject {
     @Published private(set) var panels = [Panel]()
     @Published private(set) var simulation: Double?
     @Published private(set) var playing = false
+    @Published private(set) var alerts = ActivationList(checked: 0, items: [])
+    @Published private(set) var checkingAlerts = false
+    @Published var localOnly = false
+    private var lastAttempt = 0.0
     @Published var longPath = false { didSet { update() } }
     @Published var settings: Settings {
         didSet {
@@ -246,16 +288,22 @@ final class Clock: ObservableObject {
             settings = Settings(setup)
         }
         engine.loadCachedElements()
+        engine.restoreAlerts(now: now)
         frame = try calculate()
     }
 
     var panel: Panel? { panels.last }
     var tracking: Bool {
-        panel == .satellites || selectedID != nil
+        panel == .satellites || panel == .activations || selectedID != nil
             || (settings.layers.contains(.satellites) && !settings.satellites.isEmpty)
     }
     var selectedID: Int? {
         if case .satellite(let id) = panel { return id }
+        if let activation, activation.preview != nil { return activation.number }
+        return nil
+    }
+    var activation: Activation? {
+        if case .activation(let alert) = panel { return alert }
         return nil
     }
     var destination: Place? {
@@ -273,16 +321,17 @@ final class Clock: ObservableObject {
         }
         return settings.layers.contains(.follow) ? frame.sky.sun.lon : 0
     }
-    var simulated: Bool { simulation != nil }
+    var simulated: Bool { simulation != nil || activation?.preview != nil }
     private var now: Double { (Date.now.timeIntervalSince1970 * 1000).rounded(.down) }
 
     private func calculate() throws -> Snapshot {
         let target: Any = try destination.map { try engine.object($0) } ?? NSNull()
+        let alert: Any = try activation.map { try engine.object($0) } ?? NSNull()
         return try engine.read(
             "frame",
             [
-                simulation ?? now, try engine.object(settings),
-                selectedID ?? 0, target, longPath, playing,
+                activation?.preview ?? simulation ?? now, try engine.object(settings),
+                selectedID ?? 0, target, longPath, playing, alert,
             ])
     }
     func update() {
@@ -290,9 +339,32 @@ final class Clock: ObservableObject {
     }
 
     func refreshElements() async {
-        if await engine.refreshElements() { update() }
+        if await engine.refreshElements() {
+            update()
+            if panel == .activations { listAlerts() }
+        }
+    }
+    private func listAlerts() {
+        if let list: ActivationList = try? engine.read("alerts", [engine.object(settings.home), now]) {
+            alerts = list
+        }
+    }
+    func refreshAlerts() async {
+        listAlerts()
+        guard !checkingAlerts, now - alerts.checked >= 900_000, now - lastAttempt >= 60_000 else { return }
+        checkingAlerts = true
+        lastAttempt = now
+        defer { checkingAlerts = false }
+        do {
+            let text = try await Hams.alerts()
+            try engine.saveAlerts(text, now: now)
+            listAlerts()
+        } catch {
+            if Task.isCancelled { lastAttempt = 0 }
+        }
     }
     func tick() {
+        if activation?.preview != nil { return }
         if playing { simulation = (simulation ?? now) + 60_000 }
         if playing || !simulated { update() }
     }
@@ -302,6 +374,7 @@ final class Clock: ObservableObject {
         update()
     }
     func playPause() {
+        if activation?.preview != nil { return }
         if playing {
             playing = false
         } else {

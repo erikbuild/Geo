@@ -1,0 +1,52 @@
+name: Publish GeoLine
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Test the clock
+        if: github.event_name != 'schedule'
+        run: npm test
+      - name: Assemble site and refresh public Hams.at alerts
+        run: |
+          mkdir -p build/site
+          cp -R index.html style.css assets src docs CREDITS.md README.md CNAME .nojekyll build/site/
+          node scripts/hams.cjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

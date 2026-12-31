@@ -16,6 +16,7 @@ function television() {
     'assets/orbits.js',
     'src/geoline.js',
     'src/orbits.js',
+    'src/activations.js',
     'tvOS/Engine.js',
   ])
     vm.runInContext(fs.readFileSync(filename, 'utf8'), vmContext, { filename });
@@ -74,4 +75,19 @@ test('TV tracks the ISS and hides stale positions, with separate GEO and time-la
   assert.equal(frame(seed.checked + 10 * 86400000, 25544).detail, null);
   assert.equal(tv.ingest('no elements', seed.checked + 1000), false);
   assert.equal(tv.checked(), seed.checked);
+});
+
+test('TV previews the scheduled station, satellite and links using local elements', () => {
+  const { now, alert, pass } = require('./alert-fixture.cjs');
+  assert.equal(tv.ingestAlerts('bad response', now), null);
+  const saved = tv.ingestAlerts(JSON.stringify({ data: [alert] }), now);
+  assert.equal(JSON.parse(saved).checked, now);
+  const [a] = JSON.parse(tv.alerts(setup.home, now)).items;
+  assert.ok(Math.abs(a.preview - pass.peak) < 1000);
+  const view = JSON.parse(tv.frame(a.preview, settings, a.number, null, false, false, a));
+  assert.equal(view.links.length, a.sites.length);
+  assert.equal(view.links[0].length, 61);
+  assert.ok(view.detail.track.length > 0);
+  assert.deepEqual(frame(now).links, []);
+  assert.deepEqual(JSON.parse(tv.alerts(setup.home, pass.set + 30000)).items, []);
 });

@@ -13,6 +13,7 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         makeMenu()
         let config = WKWebViewConfiguration()
         config.userContentController.add(self, name: "geoline")
+        config.userContentController.addScriptMessageHandler(HamsFeed(), contentWorld: .page, name: "hamsat")
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
         webView.underPageBackgroundColor = NSColor(calibratedRed: 0.035, green: 0.06, blue: 0.094, alpha: 1)
