@@ -1,0 +1,98 @@
+import XCTest
+
+@MainActor
+final class GeoTVUITests: XCTestCase {
+    private let app = XCUIApplication()
+    private let remote = XCUIRemote.shared
+
+    private func focus(_ name: String, _ direction: XCUIRemote.Button, attempts: Int = 10) {
+        let target = app.buttons[name]
+        for _ in 0..<attempts {
+            if target.exists && target.hasFocus { return }
+            remote.press(direction)
+        }
+        if target.exists && target.hasFocus { return }
+        capture("unfocused")
+        XCTAssertTrue(
+            target.exists && target.hasFocus,
+            "Focus missed " + name + " at "
+                + app.buttons.allElementsBoundByIndex.filter(\.hasFocus).map(\.identifier).description)
+    }
+
+    private func select(_ name: String) {
+        let target = app.buttons[name]
+        XCTAssertTrue(target.waitForExistence(timeout: 4), "Missing " + name)
+        XCTAssertTrue(target.hasFocus, "No focus on " + name)
+        remote.press(.select)
+    }
+
+    private func capture(_ name: String) {
+        let scene = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        scene.name = name
+        scene.lifetime = .keepAlways
+        add(scene)
+    }
+
+    func testRemote() {
+        continueAfterFailure = false
+        app.launch()
+        XCTAssertTrue(app.buttons["satellites"].waitForExistence(timeout: 12))
+        capture("clock")
+        focus("satellites", .up, attempts: 2)
+        select("satellites")
+        XCTAssertTrue(app.buttons["sat-25544"].waitForExistence(timeout: 5))
+        capture("satellites")
+        focus("sat-25544", .down, attempts: 2)
+        select("sat-25544")
+        XCTAssertTrue(app.buttons["sat-visible"].waitForExistence(timeout: 5))
+        capture("ISS")
+        if app.buttons["peak"].exists {
+            focus("peak", .up, attempts: 3)
+            select("peak")
+            XCTAssertTrue(app.staticTexts["Above horizon"].waitForExistence(timeout: 5))
+            capture("peak")
+            select("peak")
+        }
+        remote.press(.menu)
+        XCTAssertTrue(app.buttons["sat-layer"].waitForExistence(timeout: 4))
+        remote.press(.menu)
+        XCTAssertTrue(app.buttons["controls"].waitForExistence(timeout: 4))
+        capture("restored")
+        focus("satellites", .up, attempts: 2)
+        focus("controls", .right, attempts: 2)
+        select("controls")
+        XCTAssertTrue(app.buttons["time"].waitForExistence(timeout: 4))
+        capture("controls")
+        focus("time", .up, attempts: 4)
+        select("time")
+        XCTAssertTrue(app.buttons["lapse"].waitForExistence(timeout: 4))
+        focus("lapse", .up, attempts: 3)
+        select("lapse")
+        capture("time")
+        XCTAssertTrue(app.buttons["lapse"].label.contains("Pause"))
+        focus("live", .down, attempts: 2)
+        select("live")
+        remote.press(.menu)
+        focus("layers", .down, attempts: 3)
+        select("layers")
+        XCTAssertTrue(app.buttons["City names"].waitForExistence(timeout: 5))
+        capture("layers")
+        remote.press(.menu)
+        remote.press(.menu)
+        XCTAssertTrue(app.buttons["dial-5"].waitForExistence(timeout: 5))
+        remote.press(.down)
+        focus("dial-5", .right, attempts: 6)
+        select("dial-5")
+        XCTAssertTrue(app.buttons["replace"].waitForExistence(timeout: 5))
+        capture("city")
+        focus("replace", .down, attempts: 3)
+        select("replace")
+        XCTAssertTrue(app.textFields["query"].waitForExistence(timeout: 5))
+        capture("picker")
+        focus("pick-Los Angeles", .down, attempts: 2)
+        remote.press(.menu)
+        XCTAssertTrue(app.buttons["replace"].waitForExistence(timeout: 5))
+        remote.press(.menu)
+        XCTAssertTrue(app.buttons["satellites"].waitForExistence(timeout: 5))
+    }
+}

@@ -110,6 +110,20 @@ const Geo = (() => {
     return null;
   }
 
+  // NCDXF/IARU nominal schedule, in 10-second slots starting at 00:00 UTC.
+  const beacons =
+    '4U1UN FN30as,VE8AT CP38gh,W6WX CM97bd,KH6RS BL10ts,ZL6B RE78tw,VK6RBP OF87av,JA2IGY PM84jk,RR9O NO14kx,VR2B OL72bg,4S7B MJ96wv,ZS6DN KG33xi,5Z4B KI88kv,4X6TU KM72jb,OH2B KP20eh,CS3B IM12jt,LU4AA GF05tj,OA4B FH17mw,YV5B FK60nd'
+      .split(',')
+      .map((s) => {
+        const [name, grid] = s.split(' ');
+        return { name, ...locator(grid) };
+      });
+  const bands = ['14.100', '18.110', '21.150', '24.930', '28.200'];
+  function beaconAt(ms, band) {
+    const station = beacons[mod(Math.floor(ms / 10000) - band, beacons.length)];
+    return { ...station, frequency: bands[band], remaining: 10 - mod(Math.floor(ms / 1000), 10) };
+  }
+
   function path(from, to, long = false) {
     const a = from.lat * rad,
       b = to.lat * rad,
@@ -152,6 +166,8 @@ const Geo = (() => {
     sunEvents,
     grid,
     locator,
+    bands,
+    beaconAt,
     path,
   };
 })();

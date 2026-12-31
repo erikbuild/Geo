@@ -1,0 +1,53 @@
+name: Geo
+options:
+  deploymentTarget:
+    tvOS: '17.0'
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    GENERATE_INFOPLIST_FILE: YES
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: '1.0'
+    TARGETED_DEVICE_FAMILY: '3'
+targets:
+  GeoTV:
+    type: application
+    platform: tvOS
+    sources:
+      - App
+      - Assets.xcassets
+      - path: Engine.js
+        buildPhase: resources
+      - path: ../assets
+        type: folder
+        buildPhase: resources
+      - path: ../src
+        type: folder
+        buildPhase: resources
+      - path: ../CREDITS.md
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoTV
+        INFOPLIST_KEY_CFBundleDisplayName: Geo
+        ASSETCATALOG_COMPILER_APPICON_NAME: App Icon & Top Shelf Image
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+  GeoTVUITests:
+    type: bundle.ui-testing
+    platform: tvOS
+    sources: [UITests]
+    dependencies:
+      - target: GeoTV
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoTV.uitests
+        TEST_TARGET_NAME: GeoTV
+schemes:
+  GeoTV:
+    build:
+      targets:
+        GeoTV: all
+        GeoTVUITests: [test]
+    test:
+      targets: [GeoTVUITests]

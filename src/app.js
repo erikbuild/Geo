@@ -65,7 +65,7 @@
       prefs.dials = saved.dials;
       prefs.call = String(saved.call || '').slice(0, 14);
       prefs.unit = saved.unit === 'mi' ? 'mi' : 'km';
-      prefs.band = Number.isInteger(saved.band) ? Geo.clamp(saved.band, 0, 4) : 0;
+      prefs.band = Number.isInteger(saved.band) ? Geo.clamp(saved.band, 0, Geo.bands.length - 1) : 0;
       if (Array.isArray(saved.satelliteIds)) {
         prefs.satelliteIds = Orbits.list.map((s) => s.id).filter((id) => saved.satelliteIds.includes(id));
       }
@@ -146,17 +146,8 @@
     return { lat: p.lat, lon: p.lon, name, zone, region: p.region || '' };
   }
 
-  // NCDXF/IARU nominal schedule, in 10-second slots starting at 00:00 UTC.
-  const beacons =
-    '4U1UN FN30as,VE8AT CP38gh,W6WX CM97bd,KH6RS BL10ts,ZL6B RE78tw,VK6RBP OF87av,JA2IGY PM84jk,RR9O NO14kx,VR2B OL72bg,4S7B MJ96wv,ZS6DN KG33xi,5Z4B KI88kv,4X6TU KM72jb,OH2B KP20eh,CS3B IM12jt,LU4AA GF05tj,OA4B FH17mw,YV5B FK60nd'
-      .split(',')
-      .map((s) => {
-        const [name, grid] = s.split(' ');
-        return location({ name, ...Geo.locator(grid) });
-      });
-  const bands = ['14.100', '18.110', '21.150', '24.930', '28.200'];
-  bands.forEach((b, i) => $('band').add(new Option(b + ' MHz', i)));
-  const beaconAt = (ms) => beacons[Geo.mod(Math.floor(ms / 10000) - prefs.band, 18)];
+  Geo.bands.forEach((b, i) => $('band').add(new Option(b + ' MHz', i)));
+  const beaconAt = (ms) => Geo.beaconAt(ms, prefs.band);
 
   const catalog = new Orbits.Catalog(ORBIT_SEED);
   const positions = new Map();
@@ -341,9 +332,9 @@
         'Scheduled <b>' +
         p.name +
         '</b> ' +
-        bands[prefs.band] +
+        p.frequency +
         ' MHz · ' +
-        (10 - Geo.mod(seconds, 10)) +
+        p.remaining +
         's';
     }
     if (selected) updateDetail();

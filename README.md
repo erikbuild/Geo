@@ -66,6 +66,19 @@ The build produces a locally signed app for your Mac's architecture, targeting m
 
 The View menu includes **Keep Display Awake** and **Always on Top**. Both are opt-in. Geo releases its display wake request when you close, hide or minimize the clock.
 
+### Apple TV
+
+![Geo on Apple TV with the gray line, satellites and six city clocks](docs/apple-tv.jpg)
+
+Open [tvOS/Geo.xcodeproj](tvOS/Geo.xcodeproj) in Xcode. Choose the **GeoTV** scheme, select an Apple TV simulator and press **Run**. The app targets tvOS 17 or newer. Install the tvOS runtime and Metal Toolchain from Xcode’s Components settings if needed. To run on your own Apple TV, pair it with Xcode, select your development team under **Signing & Capabilities** and choose the paired device as the destination.
+
+* Use the Siri Remote clickpad to move between **Satellites**, **Controls** and the six city clocks. Select a city for its local sunrise, sunset and antenna heading, or replace the clock with another city.
+* **Controls → Home station** accepts a city, Maidenhead grid or coordinates. **Map layers** includes the gray line, Maidenhead fields, Follow the Sun and the beacon schedule. **Keep display awake** is off by default.
+* Select a satellite to follow it on the map. A chevron at the top or bottom of the map points to a satellite beyond the visible latitudes. **View peak** previews the current or next pass. **Go live** returns to the present.
+* **Play/Pause** starts or pauses time lapse. **Controls → Time travel** steps the clock by 15 minutes, one hour or one day. Use **Back** for the previous screen or **Return to map** to close the controls.
+
+The native TV app uses SwiftUI and Metal. JavaScriptCore runs the same local astronomy and radio calculations as the web clock. Geo bundles its map and data. Only satellite element refreshes use the network. Apple TV settings are stored on that device.
+
 ## Development
 
 The web app is static. GitHub Pages serves the repository root on `main` at [geo.erik.build](https://geo.erik.build/). The committed assets are ready to use.
@@ -79,6 +92,8 @@ npm run test:ui
 The UI suite uses an installed copy of Google Chrome. It checks the live clock, time travel, satellite selection and pass previews, map interactions, settings, radio tools, full screen and 14 viewport sizes. Run `npm run bundle` followed by `npm run test:ui -- Geo.html` to check the portable build.
 
 Run `npm run sgp4` to rebuild the bundled orbital calculations. To replace the offline snapshot, download the [CelesTrak amateur CSV](https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=csv) and run `npm run orbits -- path/to/amateur.csv`. The file’s modification time records when it was fetched.
+
+The checked-in TV project and artwork are ready to use. After changing [the project specification](tvOS/project.yml), run `cd tvOS && xcodegen generate` with XcodeGen. Run `node scripts/tv-assets.cjs` from the repository root to regenerate the layered icon and Top Shelf artwork. Run **Product → Test** in Xcode for the Siri Remote UI tests.
 
 The optional `npm run assets` task downloads NASA rasters and the GeoNames city extract using curl, then regenerates the display textures, borders, city index and bundled dependencies. It requires unzip and caches downloads in `.cache/`. The GeoNames extract changes over time.
 

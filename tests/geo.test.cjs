@@ -7,6 +7,20 @@ const tokyo = { lat: 35.6895, lon: 139.69171, zone: 'Asia/Tokyo' };
 const at = (str) => Date.parse('2026-' + str + 'Z');
 const near = (a, b, tolerance) => assert.ok(Math.abs(a - b) <= tolerance, a + ' differs from ' + b);
 
+test('Beacon slots repeat every three minutes with a ten-second delay per band', () => {
+  const start = at('06-21T00:00:00');
+  assert.equal(g.beaconAt(start - 1, 0).name, 'YV5B');
+  assert.equal(g.beaconAt(start - 1, 0).remaining, 1);
+  assert.equal(g.beaconAt(start, 1).name, 'YV5B');
+  for (const [band, frequency] of g.bands.entries()) {
+    const ms = start + band * 10000;
+    assert.equal(g.beaconAt(ms, band).name, '4U1UN');
+    assert.equal(g.beaconAt(ms, band).frequency, frequency);
+    assert.equal(g.beaconAt(ms, band).remaining, 10);
+    assert.deepEqual(g.beaconAt(ms + 180000, band), g.beaconAt(ms, band));
+  }
+});
+
 test('Maidenhead and grid-center round trips, including the poles and date line', () => {
   assert.equal(g.grid(ny), 'FN20xr');
   assert.equal(g.grid(tokyo), 'PM95uq');
