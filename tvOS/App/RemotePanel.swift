@@ -23,6 +23,7 @@ struct RemotePanel: View {
         case .find(.clock): "Change clock city"
         case .place(let p, _): p.name
         case .about: "About GeoLine"
+        case .privacy: "Privacy policy"
         }
     }
     var body: some View {
@@ -48,6 +49,7 @@ struct RemotePanel: View {
                     case .find(let target): search(target)
                     case .place(let place, let index): location(place, index)
                     case .about: about
+                    case .privacy: privacy
                     }
                     action("Return to map", icon: "map", id: "dismiss") { clock.dismiss() }
                 }
@@ -76,7 +78,8 @@ struct RemotePanel: View {
             case .place(_, let index):
                 focus = frame.route?.bearing != nil ? "path" : index == nil ? "Edit home station" : "replace"
             case .find: focus = "query"
-            case .about: focus = "dismiss"
+            case .about: focus = "privacy"
+            case .privacy: focus = "dismiss"
             }
         }
     }
@@ -402,6 +405,8 @@ struct RemotePanel: View {
     }
 
     @ViewBuilder private var about: some View {
+        action("Privacy policy", icon: "hand.raised", id: "privacy") { clock.push(.privacy) }
+        note("Support at geoline.app/support/")
         note(
             "GeoLine is a world clock for amateur radio. The gold line marks sunrise and sunset. The ruler shows solar time by longitude. The clocks below the map show local civil time."
         )
@@ -416,5 +421,12 @@ struct RemotePanel: View {
             "NASA Earth Observatory, NASA SVS / LROC, Natural Earth, GeoNames (CC BY 4.0), Astronomy Engine, tz-lookup, satellite.js, Hams.at, CelesTrak and AMSAT."
         )
         note("Source and full credits at github.com/erikbuild/GeoLine")
+    }
+
+    private static let privacyText = Bundle.main.url(forResource: "Privacy", withExtension: "txt")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+
+    @ViewBuilder private var privacy: some View {
+        note(Self.privacyText ?? "Read the GeoLine privacy policy at geoline.app/privacy/")
     }
 }

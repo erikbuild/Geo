@@ -246,7 +246,7 @@ enum Panel: Hashable {
     case satellite(Int)
     case find(PickerTarget)
     case place(Place, Int?)
-    case about
+    case about, privacy
 }
 
 @MainActor

@@ -31,7 +31,7 @@ jobs:
       - name: Assemble site and refresh public Hams.at alerts
         run: |
           mkdir -p build/site
-          cp -R index.html style.css assets src docs CREDITS.md README.md CNAME .nojekyll build/site/
+          cp -R index.html style.css guide.css privacy support assets src docs CREDITS.md README.md CNAME .nojekyll build/site/
           node scripts/hams.cjs
       - uses: actions/upload-pages-artifact@v4
         with:

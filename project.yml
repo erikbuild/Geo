@@ -11,8 +11,9 @@ settings:
   base:
     SWIFT_VERSION: '6.0'
     GENERATE_INFOPLIST_FILE: YES
-    CURRENT_PROJECT_VERSION: 1
-    MARKETING_VERSION: '1.0'
+    # CalVer for releases, YYYYMMDDnn for successive uploads on a given day.
+    CURRENT_PROJECT_VERSION: 2026123101
+    MARKETING_VERSION: '2026.12.0'
     CODE_SIGN_STYLE: Automatic
 targetTemplates:
   Clock:
@@ -30,6 +31,8 @@ targetTemplates:
     settings:
       base:
         INFOPLIST_KEY_CFBundleDisplayName: GeoLine
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoLine
         ENABLE_USER_SCRIPT_SANDBOXING: YES
 targets:
   GeoLine:
@@ -44,7 +47,6 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoLine
         TARGETED_DEVICE_FAMILY: '1'
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
@@ -71,8 +73,11 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoLineTV
         ASSETCATALOG_COMPILER_APPICON_NAME: App Icon & Top Shelf Image
+      configs:
+        Debug:
+          # Keep existing development installs separate from the shared TestFlight app.
+          PRODUCT_BUNDLE_IDENTIFIER: com.github.erikbuild.GeoLineTV
   GeoLineTVUITests:
     type: bundle.ui-testing
     platform: tvOS

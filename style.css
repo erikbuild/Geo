@@ -1086,6 +1086,14 @@ dd {
 a {
   color: var(--gold);
 }
+.aboutLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.aboutLinks a {
+  padding-block: 8px;
+}
 .panelTitle {
   position: sticky;
   top: -18px;

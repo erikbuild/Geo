@@ -1,0 +1,7 @@
+GeoLine for Apple TV is provided by Brewed3D Designs LLC. There is no sign-in, advertising or tracking.
+
+Your station, optional call sign, clock cities and settings stay on this device. GeoLine calculates satellite passes locally. Change your settings in Controls or delete the app to remove its local data.
+
+To refresh public satellite data, GeoLine contacts CelesTrak for orbits and Hams.at for planned activations. Those services receive normal connection information, including your IP address. GeoLine does not send them your station or call sign.
+
+Apple handles TestFlight feedback and crash reports. For privacy questions, email company@brewed3d.com.

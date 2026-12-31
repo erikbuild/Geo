@@ -90,6 +90,8 @@ Git ignores this file. Xcode manages development certificates and provisioning p
 
 The iPhone app runs the bundled clock in WebKit. Rotate to landscape for a wider map, pinch to zoom and tap **Ham satellites** to inspect a pass. The map, clocks and calculations work offline. The full-screen control hides the system overlays.
 
+See the [support page](https://geoline.app/support/) for setup and troubleshooting and the [privacy policy](https://geoline.app/privacy/) for data handling. The [TestFlight guide](https://github.com/erikbuild/GeoLine/blob/main/TESTFLIGHT.md) covers both Apple release targets.
+
 #### Apple TV controls
 
 ![GeoLine on Apple TV with the gray line, satellites and six city clocks](docs/apple-tv.jpg)
