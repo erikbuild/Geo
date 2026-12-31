@@ -7,30 +7,6 @@ const seed = require('../assets/orbits.js');
 const input = process.argv[2] || 'index.html';
 const url = input.startsWith('https://') ? input : pathToFileURL(input).href;
 
-async function testGuides(browser) {
-  const page = await browser.newPage();
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('requestfailed', (r) => errors.push(r.url()));
-  for (const path of ['support', 'privacy']) {
-    const target = new URL(path + '/' + (url.startsWith('file:') ? 'index.html' : ''), url);
-    await page.goto(target.href);
-    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://geoline.app/' + path + '/');
-    assert.match(await page.locator('a.contact').getAttribute('href'), /^mailto:company@brewed3d\.com\?/);
-    assert.equal(await page.locator('nav a[aria-current]').textContent(), path === 'support' ? 'Support' : 'Privacy');
-    if (path === 'support') {
-      await page.locator('details:nth-of-type(2) summary').click();
-      assert.ok(await page.locator('details:nth-of-type(2) p').isVisible());
-    }
-    for (const width of [320, 390, 844, 1280]) {
-      await page.setViewportSize({ width, height: 800 });
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ' at ' + width);
-    }
-  }
-  assert.deepEqual(errors, []);
-  await page.close();
-}
-
 async function testActivations(browser) {
   const { alert, now, pass } = require('./alert-fixture.cjs');
   const other = {
@@ -105,7 +81,6 @@ async function testActivations(browser) {
 async function run() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
-    if (!url.endsWith('GeoLine.html')) await testGuides(browser);
     await testActivations(browser);
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },

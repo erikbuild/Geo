@@ -92,4 +92,10 @@ footer {
   nav { min-height: 68px; }
   header { background-position: 60% 33%; }
   section { padding-block: 24px; }
+  nav .links { font-size: .86rem; }
 }
+@media (max-width: 370px) {
+  nav .brand { font-size: 1.25rem; gap: 4px; }
+  nav .links { gap: 9px; font-size: .82rem; }
+}
+#beta { scroll-margin-top: 16px; }

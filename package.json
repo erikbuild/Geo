@@ -6,6 +6,8 @@
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "test:ui": "node tests/ui.cjs",
+    "site": "node scripts/site.cjs",
+    "test:site": "node tests/site.cjs",
     "assets": "node scripts/assets.cjs",
     "bundle": "node scripts/bundle.cjs",
     "mac": "bash mac/build.sh",

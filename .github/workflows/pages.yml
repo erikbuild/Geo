@@ -25,13 +25,12 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Test the clock
+      - name: Test the clock and website
         if: github.event_name != 'schedule'
         run: npm test
-      - name: Assemble site and refresh public Hams.at alerts
+      - name: Publish product pages and refresh the feed for existing portable copies
         run: |
-          mkdir -p build/site
-          cp -R index.html style.css guide.css privacy support assets src docs CREDITS.md README.md CNAME .nojekyll build/site/
+          npm run site
           node scripts/hams.cjs
       - uses: actions/upload-pages-artifact@v4
         with:

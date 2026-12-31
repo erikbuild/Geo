@@ -1,6 +1,6 @@
 # GeoLine
 
-[**Open the live world clock**](https://geoline.app/)
+[**GeoLine for iPhone, Apple TV and Mac**](https://geoline.app/) · [Support](https://geoline.app/support/) · [Privacy](https://geoline.app/privacy/)
 
 GeoLine is a world clock for the ham shack. Follow the gray line, track amateur satellites and see where to point your antenna. All calculations run on your device.
 
@@ -10,7 +10,7 @@ GeoLine is a world clock for the ham shack. Follow the gray line, track amateur 
 
 1. Open **Settings → Home station**. Enter a city, a Maidenhead locator such as `FN31pr`, or decimal latitude and longitude such as `41.72, -72.73`. The initial station is New York. Add a call sign if you want it on the map.
 2. Select a location on the map or press **/** to search. The panel shows local time, sunrise, sunset, grid square, distance and initial bearing from your station. Switch between **Short path** and **Long path** to trace the two great-circle routes. Bearings use true north.
-3. Click any of the six clocks to inspect that location or change its city. The clocks follow local civil time, including daylight saving where applicable. Your settings are saved in local browser storage when available.
+3. Select any of the six clocks to inspect that location or change its city. The clocks follow local civil time, including daylight saving where applicable. Your settings are saved on this device.
 
 ## Track satellites
 
@@ -28,7 +28,7 @@ Open **Satellites → Hams.at** to see what operators plan to work, including th
 
 **Preview** moves the clock to the best elevation during the overlap, or to the middle of the announced pass if it stays below your horizon. The map marks the centers of the announced grids as approximate operator locations. Use Back to return to the schedule or **Go live** to resume the clock. An alert without usable orbital elements still shows the plan and a link to Hams.at.
 
-The apps read public [Hams.at alerts](https://hams.at/api/docs#description/introduction) without an account. Apple apps contact Hams.at directly. The website and portable clock use the public snapshot at [geoline.app](https://geoline.app/api/alerts.json). Refreshes run about every 15 minutes. During outages, GeoLine uses a saved schedule for up to 24 hours and removes ended activations based on real time, even in a simulation.
+GeoLine reads public [Hams.at alerts](https://hams.at/api/docs#description/introduction) directly from Hams.at without an account. Refreshes run about every 15 minutes. During outages, GeoLine uses a saved schedule for up to 24 hours and removes ended activations based on real time, even in a simulation.
 
 ## Explore the map
 
@@ -56,11 +56,9 @@ The day and night images are satellite composites. Illumination is computed for 
 | 0 | Reset the view |
 | ? | About and keyboard shortcuts |
 
-## Run offline
+## Get GeoLine
 
-Download the [repository ZIP](https://github.com/erikbuild/GeoLine/archive/refs/heads/main.zip), extract it and open **index.html** in a modern browser. Keep its neighboring files together. The app needs no web server, API key or runtime package installation.
-
-To make one portable file, run `node scripts/bundle.cjs` with Node.js 24. Open the resulting **GeoLine.html** directly, or copy it to another device.
+If you have an invitation, follow the [TestFlight instructions for iPhone and Apple TV](https://geoline.app/support/#beta). You can also build all three apps from source. The clock and map work offline.
 
 ### macOS
 
@@ -103,19 +101,22 @@ See the [support page](https://geoline.app/support/) for setup and troubleshooti
 * Open **Satellites → Hams.at activations** and select an operator to preview a pass. An arrow marks a predicted overlap. **Back** returns to the list and restores the previous clock.
 * **Play/Pause** starts or pauses time lapse. **Controls → Time travel** steps the clock by 15 minutes, one hour or one day. Use **Back** for the previous screen or **Return to map** to close the controls.
 
-The native TV app uses SwiftUI and Metal. JavaScriptCore runs the same local astronomy and radio calculations as the web clock. GeoLine bundles its map and data. Refreshing orbital elements and Hams.at alerts uses the network. Apple TV settings are stored on that device.
+The native TV app uses SwiftUI and Metal. JavaScriptCore runs the same local astronomy and radio calculations as the iPhone and Mac apps. GeoLine bundles its map and data. Refreshing orbital elements and Hams.at alerts uses the network. Apple TV settings are stored on that device.
 
 ## Development
 
-The web app is static. The [Pages workflow](.github/workflows/pages.yml) publishes `main` to [geoline.app](https://geoline.app/) on push, manual dispatch and a 15-minute schedule. GitHub can delay scheduled runs. The workflow writes a limited public alert snapshot to the deployment artifact only. No operator schedules or API keys are stored in the repository. Run `node scripts/hams.cjs` to build a snapshot locally in `build/site/api/alerts.json`.
+The root `index.html`, `style.css` and `src/` contain the clock that iPhone and Mac load in WebKit. The public homepage, support and privacy pages live in [site/](site/). Run `npm run site` to assemble just those pages and their assets in `build/site/`. The [Pages workflow](.github/workflows/pages.yml) publishes that directory to [geoline.app](https://geoline.app/) on pushes to `main`, manual runs and scheduled refreshes.
+
+For existing portable copies, the workflow also refreshes [the Hams.at snapshot](https://geoline.app/api/alerts.json) about every 15 minutes. The pages never request this feed. The snapshot stays out of Git history. Run `node scripts/hams.cjs` after building the site to generate it locally.
 
 ```sh
 npm ci
 npm test
 npm run test:ui
+npm run test:site
 ```
 
-The UI suite uses an installed copy of Google Chrome. It checks the live clock, time travel, satellite selection and pass previews, map interactions, settings, radio tools, full screen and 14 viewport sizes. Run `npm run bundle` followed by `npm run test:ui -- GeoLine.html` to check the portable build.
+The UI suites use an installed copy of Google Chrome. The clock tests cover live updates, time travel, satellite selection and pass previews, map interactions, settings, radio tools and full screen. The website tests check navigation, images, contact links and layout at 14 viewport sizes. Run `npm run test:site -- https://geoline.app/` to check the deployed site.
 
 Run `npm run sgp4` to rebuild the bundled orbital calculations. To replace the offline snapshot, download the [CelesTrak amateur CSV](https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=csv) and run `npm run orbits -- path/to/amateur.csv`. The file’s modification time records when it was fetched.
 

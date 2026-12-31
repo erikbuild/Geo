@@ -26,7 +26,7 @@ async function refresh(request = read) {
       if (!(previous.checked <= Date.now() && Date.now() - previous.checked < maxAge)) throw error;
       return snapshot(previous, previous.checked);
     } catch {
-      console.warn('::warning::No recent snapshot. Publishing the clock without activations.');
+      console.warn('::warning::No recent snapshot. Publishing an empty activation feed.');
       return { checked: 0, data: [] };
     }
   }
