@@ -1,0 +1,27 @@
+{
+  "name": "geo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An offline day and night world clock for amateur radio",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "test:ui": "node tests/ui.cjs",
+    "assets": "node scripts/assets.cjs",
+    "bundle": "node scripts/bundle.cjs",
+    "mac": "bash mac/build.sh",
+    "sgp4": "node scripts/sgp4.cjs",
+    "orbits": "node scripts/orbits.cjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "6.0.2",
+    "@fontsource-variable/space-grotesk": "6.0.2",
+    "@photostructure/tz-lookup": "11.8.0",
+    "astronomy-engine": "2.1.19",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "satellite.js": "7.2.0",
+    "sharp": "0.35.6",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}
