@@ -62,7 +62,7 @@ npm run mac
 open Geo.app
 ```
 
-The build produces a locally signed app for your Mac's architecture, targeting macOS 14 or newer. Click the **globe** in the menu bar to bring Geo forward, including after you close, minimize or hide its window. Right-click the globe for settings or **Quit Geo**. Closing the window leaves the app running with your map intact. **⌘Q** quits and removes the icon.
+The build produces a locally signed app for your Mac's architecture, targeting macOS 14 or newer. Click the **gold globe** in the menu bar to bring Geo forward, including after you close, minimize or hide its window. Right-click the globe for settings or **Quit Geo**. Closing the window leaves the app running with your map intact. **⌘Q** quits and removes the icon.
 
 The View menu includes **Keep Display Awake** and **Always on Top**. Both are opt-in. Geo releases its display wake request when you close, hide or minimize the clock.
 

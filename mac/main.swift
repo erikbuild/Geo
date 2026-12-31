@@ -34,7 +34,11 @@ final class ClockApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         window.center()
         window.setFrameAutosaveName("GeoClock")
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "Show Geo")
+            let mark = Bundle.main.url(forResource: "mark", withExtension: "svg", subdirectory: "Web/assets")
+                .flatMap { NSImage(contentsOf: $0) }
+            mark?.size = NSSize(width: 20, height: 20)
+            button.image = mark ?? NSImage(systemSymbolName: "globe", accessibilityDescription: "Show Geo")
+            button.setAccessibilityLabel("Show Geo")
             button.toolTip = "Show Geo"
             button.target = self
             button.action = #selector(statusClicked(_:))
