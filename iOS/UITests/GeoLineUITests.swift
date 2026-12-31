@@ -10,6 +10,16 @@ final class GeoLineUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         let clock = app.webViews.firstMatch
+        func rotate(landscape: Bool) {
+            device.orientation = landscape ? .landscapeLeft : .portrait
+            // The device can report rotation before WebKit has laid out the new viewport.
+            let laidOut = NSPredicate { element, _ in
+                guard let view = element as? XCUIElement else { return false }
+                let frame = view.frame
+                return !frame.isEmpty && (frame.width > frame.height) == landscape
+            }
+            wait(for: [XCTNSPredicateExpectation(predicate: laidOut, object: clock)], timeout: 5)
+        }
         let satellites = clock.buttons["Ham satellites"]
         XCTAssertTrue(satellites.waitForExistence(timeout: 15))
         let zoomOut = clock.buttons["Zoom out"]
@@ -42,7 +52,7 @@ final class GeoLineUITests: XCTestCase {
         XCTAssertTrue(clock.buttons["All satellites"].waitForExistence(timeout: 5))
         capture("ISS")
         clock.buttons["Close"].tap()
-        device.orientation = .landscapeLeft
+        rotate(landscape: true)
         let expand = clock.buttons["Full screen"]
         XCTAssertTrue(expand.isHittable)
         expand.tap()
@@ -56,14 +66,14 @@ final class GeoLineUITests: XCTestCase {
 
         let standardEdge = clock.buttons["Zoom in"].frame.midX
         func toggleProjection() {
-            device.orientation = .portrait
+            rotate(landscape: false)
             clock.buttons["Map layers"].tap()
             let option = clock.descendants(matching: .any)
                 .matching(NSPredicate(format: "label BEGINSWITH 'Gall–Peters'")).firstMatch
             XCTAssertTrue(option.waitForExistence(timeout: 5))
             option.tap()
             clock.buttons["Close"].tap()
-            device.orientation = .landscapeLeft
+            rotate(landscape: true)
         }
         toggleProjection()
         XCTAssertLessThan(clock.buttons["Zoom in"].frame.midX, standardEdge - 30)
