@@ -170,6 +170,14 @@ html { scroll-behavior: smooth; }
 .macbar i:nth-child(2) { left: 27px; background: #ffbe45; }
 .macbar i:nth-child(3) { left: 43px; background: #2acf5b; }
 footer span { margin-right: auto; }
+.kofi {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--gold);
+  font-weight: 550;
+}
 @media (max-width: 900px) {
   .home nav, .home main > section, .home footer { width: min(90%, 700px); }
   .intro { grid-template-columns: 1fr; gap: clamp(46px, 8vw, 65px); padding: 40px 0 84px; }
@@ -182,6 +190,11 @@ footer span { margin-right: auto; }
   #apps { grid-template-columns: 1fr; gap: 45px; }
   .platforms { grid-column: 1; }
   .mac { grid-area: auto; }
+}
+@media (max-width: 740px) {
+  .home footer { gap: 12px 24px; }
+  footer span { width: 100%; order: 1; }
+  .kofi { width: 100%; }
 }
 @media (max-width: 650px) {
   .features { grid-template-columns: 1fr; gap: 30px; padding-block: 38px; }
@@ -200,8 +213,6 @@ footer span { margin-right: auto; }
   .instruments { margin: 0 6.5% 0 1%; }
   .platforms h2 { font-size: 1.85rem; }
   #apps { padding-block: 42px; }
-  .home footer { gap: 16px 25px; }
-  footer span { width: 100%; order: 1; }
 }
 @media (max-width: 370px) {
   .home nav .brand { font-size: 1.25rem; gap: 4px; }

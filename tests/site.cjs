@@ -62,6 +62,8 @@ async function checkSite(browser, output) {
 
   await page.goto(base.href);
   await checkPage('', 'GeoLine');
+  assert.equal(await page.getByRole('link', { name: 'Support GeoLine on Ko-fi' }).getAttribute('href'),
+    'https://ko-fi.com/erikbuild');
   await page.locator('.primary').click();
   await page.waitForURL(new URL('#apps', base).href);
   assert.equal(await page.locator('#apps h3').count(), 3);

@@ -1,6 +1,6 @@
 # GeoLine
 
-[**GeoLine for iPhone, Apple TV and Mac**](https://geoline.app/) · [Support](https://geoline.app/support/) · [Privacy](https://geoline.app/privacy/)
+[**GeoLine for iPhone, Apple TV and Mac**](https://geoline.app/) · [Support](https://geoline.app/support/) · [Privacy](https://geoline.app/privacy/) · [Support development on Ko-fi](https://ko-fi.com/erikbuild)
 
 GeoLine is a world clock for the ham shack. Follow the gray line, track amateur satellites and see where to point your antenna. All calculations run on your device.
 
