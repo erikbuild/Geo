@@ -50,6 +50,7 @@
       beacons: false,
       satellites: true,
       follow: false,
+      peters: false,
     },
   });
   const key = 'geoline.preferences.v1';
@@ -768,7 +769,12 @@
       moon: 'Moon position & phase',
       follow: 'Follow the Sun',
     },
-    Geography: { cities: 'City names', borders: 'Country borders', grid: 'Latitude & longitude' },
+    Geography: {
+      peters: 'Gall–Peters (experimental)',
+      cities: 'City names',
+      borders: 'Country borders',
+      grid: 'Latitude & longitude',
+    },
     'Amateur radio': {
       home: 'Home station',
       satellites: 'Ham satellites',
@@ -806,6 +812,7 @@
     $('setStation').querySelector('span').textContent = name + ' · ' + grid;
   }
   function applySettings(persist = true) {
+    document.body.classList.toggle('peters', prefs.layers.peters);
     mapLabels = labels();
     updateHome();
     $('call').value = prefs.call;

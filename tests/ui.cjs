@@ -181,6 +181,51 @@ async function run() {
     await page.waitForFunction(() => !!document.fullscreenElement);
     await click('#fullButton');
     await page.waitForFunction(() => !document.fullscreenElement);
+    // Check the actual map controls and inverse projection, including a
+    // cursor-anchored zoom in the North Pacific, away from city labels.
+    assert.equal(await page.isChecked('#layer-peters'), false);
+    await click('#layerButton');
+    await click('#layer-peters');
+    await esc();
+    await page.reload();
+    await page.waitForSelector('body.peters #zoomOut:disabled');
+    assert.ok(await page.isChecked('#layer-peters'));
+    const peters = await page.locator('#map').boundingBox();
+    assert.ok(Math.abs(peters.width / peters.height - Math.PI / 2) < 0.001);
+    const ruler = await page.locator('#ruler').boundingBox();
+    assert.ok(Math.abs(peters.x - ruler.x) < 1 && Math.abs(peters.width - ruler.width) < 1);
+    await click('#travel');
+    await page.fill('#travelDate', sample.slice(0, 10));
+    await page.fill('#travelTime', sample.slice(11, 16));
+    await page.mouse.click(peters.x + peters.width * (0.5 + 25.8 / 360), peters.y + peters.height / 2);
+    assert.ok(await visible('#satDetails'));
+    assert.equal(await read('#satName'), 'QO-100');
+    await esc();
+    await click('#liveButton');
+    await click('#layerButton');
+    await click('#layer-satellites');
+    await esc();
+    const px = peters.x + peters.width / 8, py = peters.y + peters.height / 4;
+    const checkPacific = async () => {
+      await page.mouse.click(px, py);
+      assert.ok(await visible('#detail'));
+      const coords = await read('#placeCoords');
+      const [lat, lon] = coords.match(/[\d.]+/g).map(Number);
+      assert.ok(coords.includes('°N') && coords.includes('°W'));
+      assert.ok(Math.abs(lat - 30) < 0.2 && Math.abs(lon - 135) < 0.4, coords);
+      await esc();
+    };
+    await checkPacific();
+    await page.mouse.wheel(0, -260);
+    await page.waitForSelector('#zoomOut:enabled');
+    await checkPacific();
+    await click('#recenter');
+    await page.waitForSelector('#zoomOut:disabled');
+    await click('#settingsButton');
+    await click('#restore');
+    await esc();
+    assert.equal(await page.isChecked('#layer-peters'), false);
+    assert.equal((await page.locator('#map').boundingBox()).width, map.width);
     for (const [width, height] of [
       [1920, 1080],
       [1280, 720],
@@ -256,7 +301,7 @@ async function run() {
     console.log(
       'UI passed for ' +
         input +
-        ' including live updates, satellites, pass previews, astronomy map, time travel, station, paths, beacons, settings persistence, gestures, fullscreen and 14 viewports.'
+        ' including live updates, satellites, pass previews, both projections, time travel, station, paths, beacons, settings persistence, gestures, fullscreen and 14 viewports.'
     );
   } finally {
     await browser.close();

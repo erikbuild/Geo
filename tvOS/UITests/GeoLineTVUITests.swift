@@ -33,6 +33,53 @@ final class GeoLineTVUITests: XCTestCase {
         add(scene)
     }
 
+    func testProjectionAndIdleSetting() {
+        continueAfterFailure = false
+        let projection = "Gall–Peters (experimental)"
+        let awake = "Keep display awake"
+        func controls() {
+            XCTAssertTrue(app.buttons["controls"].waitForExistence(timeout: 12))
+            focus("controls", .right, attempts: 3)
+            select("controls")
+            XCTAssertTrue(app.buttons["time"].waitForExistence(timeout: 5))
+        }
+        func layers() {
+            focus("layers", .down, attempts: 3)
+            select("layers")
+            XCTAssertTrue(app.buttons["Ham satellites"].waitForExistence(timeout: 5))
+            focus(projection, .down, attempts: 2)
+        }
+        app.launch()
+        controls()
+        focus(awake, .down)
+        XCTAssertEqual(app.buttons[awake].value as? String, "On")
+        select(awake)
+        XCTAssertEqual(app.buttons[awake].value as? String, "Off")
+        focus("time", .up)
+        layers()
+        XCTAssertEqual(app.buttons[projection].value as? String, "Off")
+        select(projection)
+        remote.press(.menu)
+        remote.press(.menu)
+        XCTAssertTrue(app.buttons["dial-5"].waitForExistence(timeout: 5))
+        XCTAssertLessThan(app.buttons["dial-0"].frame.maxY, app.buttons["dial-2"].frame.minY)
+        capture("Gall-Peters")
+        app.terminate()
+        app.launch()
+        controls()
+        focus(awake, .down)
+        XCTAssertEqual(app.buttons[awake].value as? String, "Off")
+        select(awake)
+        focus("time", .up)
+        layers()
+        XCTAssertEqual(app.buttons[projection].value as? String, "On")
+        select(projection)
+        remote.press(.menu)
+        remote.press(.menu)
+        XCTAssertTrue(app.buttons["dial-5"].waitForExistence(timeout: 5))
+        XCTAssertLessThan(app.buttons["dial-0"].frame.maxX, app.buttons["dial-2"].frame.minX)
+    }
+
     func testRemote() {
         continueAfterFailure = false
         app.launch()

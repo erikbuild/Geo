@@ -63,6 +63,7 @@ struct Snapshot: Decodable {
 
 enum Layer: String, CaseIterable, Codable {
     case satellites = "Ham satellites"
+    case peters = "Gall–Peters (experimental)"
     case cities = "City names"
     case home = "Home station"
     case day = "Day & night"
@@ -90,7 +91,13 @@ struct Settings: Codable {
     var layers: Set<Layer> = [.satellites, .cities, .home, .day, .line, .sun, .moon, .grid, .borders]
     var band = 0
     var miles = false
-    var keepAwake = false
+    // Older installs persisted keepAwake=false even when nobody touched it.
+    // A new optional key gives existing stations the new default exactly once.
+    private var allowScreenSaver: Bool?
+    var keepAwake: Bool {
+        get { allowScreenSaver != true }
+        set { allowScreenSaver = !newValue }
+    }
     var call = ""
 
     init(_ catalog: Catalog) {

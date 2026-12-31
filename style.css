@@ -1502,3 +1502,93 @@ a {
     padding: 0;
   }
 }
+
+/* Gall–Peters has a fixed world aspect ratio of π/2, from pole to pole. */
+.peters #world {
+  min-width: 0;
+}
+.peters #viewport {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.peters #map,
+.peters .mapShade {
+  width: min(100%, 157.079633cqh);
+  height: min(100%, 63.661977cqw);
+}
+.peters .mapShade {
+  margin: auto;
+}
+.peters #ruler {
+  justify-self: center;
+}
+
+/* On wide screens the city clocks flank the map, giving it the full height. */
+@media (min-aspect-ratio: 8/5) and (min-width: 640px) {
+  body.peters {
+    --foot: 0px;
+  }
+  .peters #clock {
+    grid-template-columns: 1fr calc((100dvh - var(--head) - var(--rule)) * 1.57079633) 1fr;
+    grid-template-rows: var(--head) repeat(3, minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+  .peters header {
+    grid-column: 1 / -1;
+  }
+  .peters #world {
+    grid-area: 2 / 2 / -1 / 3;
+  }
+  .peters #dials {
+    display: contents;
+  }
+  .peters .dial {
+    container-type: inline-size;
+    grid-column: 1;
+    flex-direction: column;
+    border-bottom: 1px solid var(--line);
+    gap: min(1.4vh, 16px);
+  }
+  .peters .dial:nth-child(n + 4) {
+    grid-column: 3;
+  }
+  .peters .dial::before {
+    display: none;
+  }
+  .peters .face {
+    display: block;
+    width: min(68%, 10vh);
+  }
+  .peters .readout {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .peters :is(.cityRow, .clockRow) {
+    max-width: 100%;
+  }
+  .peters .clockRow time {
+    font-size: clamp(17px, min(2vw, 27cqw), 4vh);
+  }
+  .peters #timePanel {
+    position: fixed;
+  }
+  @container (max-width: 138px) {
+    .peters .clockRow {
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .peters .cityRow {
+      font-size: clamp(11px, 12cqw, 16px);
+    }
+  }
+  @container (max-width: 550px) {
+    .peters #travel span,
+    .peters #cursor {
+      display: none;
+    }
+  }
+}

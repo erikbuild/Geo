@@ -37,6 +37,23 @@ final class GeoLineUITests: XCTestCase {
         capture("Landscape")
         contract.tap()
         XCTAssertTrue(expand.waitForExistence(timeout: 5))
+
+        let standardEdge = clock.buttons["Zoom in"].frame.midX
+        func toggleProjection() {
+            device.orientation = .portrait
+            clock.buttons["Map layers"].tap()
+            let option = clock.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH 'Gall–Peters'")).firstMatch
+            XCTAssertTrue(option.waitForExistence(timeout: 5))
+            option.tap()
+            clock.buttons["Close"].tap()
+            device.orientation = .landscapeLeft
+        }
+        toggleProjection()
+        XCTAssertLessThan(clock.buttons["Zoom in"].frame.midX, standardEdge - 30)
+        capture("Gall-Peters")
+        toggleProjection()
+        XCTAssertEqual(clock.buttons["Zoom in"].frame.midX, standardEdge, accuracy: 2)
     }
 
     private func capture(_ name: String) {

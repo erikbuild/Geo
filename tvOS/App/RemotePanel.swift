@@ -96,7 +96,9 @@ struct RemotePanel: View {
             }
             .frame(maxWidth: .infinity, minHeight: 66)
             .padding(.horizontal, 22).contentShape(Rectangle())
-        }.accessibilityIdentifier(id ?? label).focused($focus, equals: id ?? label)
+        }.accessibilityIdentifier(id ?? label)
+            .accessibilityValue(active.map { $0 ? "On" : "Off" } ?? value ?? "")
+            .focused($focus, equals: id ?? label)
     }
 
     private func caption(_ label: String) -> some View {

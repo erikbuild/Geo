@@ -12,7 +12,7 @@ extension Color {
 
 struct EarthArt {
     let day, night, moon: Image
-    let borders: Path
+    let borders, petersBorders: Path
 
     @MainActor init(engine: Engine) throws {
         func image(_ name: String) throws -> Image {
@@ -35,25 +35,33 @@ struct EarthArt {
         night = try image("night.webp")
         moon = try image("moon.png")
         let outlines: [[Double]] = try engine.read("boundaries")
-        borders = Path { path in
-            for line in outlines {
-                for i in stride(from: 0, to: line.count - 1, by: 2) {
-                    let point = CGPoint(x: line[i] / 1000, y: -line[i + 1] / 1000)
-                    if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        func outline(_ northing: (Double) -> Double) -> Path {
+            Path { path in
+                for line in outlines {
+                    for i in stride(from: 0, to: line.count - 1, by: 2) {
+                        let point = CGPoint(x: line[i] / 1000, y: -northing(line[i + 1] / 1000))
+                        if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+                    }
                 }
             }
         }
+        borders = outline { $0 }
+        petersBorders = outline(petersNorthing)
     }
 }
 
 private let rad = Double.pi / 180
-private let width = 1920.0
-private let height = 738.0
-private let dx = width / 360
-private let dy = height / 144
+private func petersNorthing(_ lat: Double) -> Double { 90 * sin(lat * rad) }
 private func wrap(_ lon: Double) -> Double { lon - 360 * floor((lon + 180) / 360) }
 
 struct Earth: View {
+    private static let petersHeight = 898.0
+    static let petersWidth = petersHeight * Double.pi / 2
+    private let peters: Bool
+    private var width: Double { peters ? Self.petersWidth : 1920 }
+    private var height: Double { peters ? Self.petersHeight : 738 }
+    private var dx: Double { width / 360 }
+    private var dy: Double { height / (peters ? 180 : 144) }
     @ObservedObject var clock: Clock
     private var frame: Snapshot { clock.frame }
     private var settings: Settings { clock.settings }
@@ -63,14 +71,16 @@ struct Earth: View {
     init(clock: Clock) {
         self.clock = clock
         center = clock.center
-        // The TV viewport spans 144° of latitude. Shift it toward polar targets
-        // before their markers reach the ruler or bottom status strip.
+        peters = clock.settings.layers.contains(.peters)
+        // Only the standard map crops the poles and needs to follow a target.
         let target = clock.selected?.point?.lat ?? clock.destination?.lat ?? clock.settings.home.lat
-        latitude = min(18, max(-18, max(target - 64, min(6, target + 54))))
+        latitude = peters ? 0 : min(18, max(-18, max(target - 64, min(6, target + 54))))
     }
 
     private func x(_ lon: Double) -> Double { width / 2 + wrap(lon - center) * dx }
-    private func y(_ lat: Double) -> Double { height / 2 + (latitude - lat) * dy }
+    private func y(_ lat: Double) -> Double {
+        height / 2 + (latitude - (peters ? petersNorthing(lat) : lat)) * dy
+    }
     private func pixel(_ p: Point) -> CGPoint { CGPoint(x: x(p.lon), y: y(p.lat)) }
     private var shift: Double { -center * dx }
     private var offsets: [Double] { shift == 0 ? [0] : [shift, shift + (shift < 0 ? width : -width)] }
@@ -86,6 +96,10 @@ struct Earth: View {
                             .image(clock.art.night),
                             .float2(width, dy * 180), .float2(sun.lon * rad, sun.lat * rad),
                             .float(layers.contains(.line) ? 1 : 0)), isEnabled: layers.contains(.day)
+                    )
+                    .distortionEffect(
+                        ShaderLibrary.gallPeters(.float(height)),
+                        maxSampleOffset: CGSize(width: 0, height: height * 0.11), isEnabled: peters
                     )
                     .offset(x: offsets[index], y: latitude * dy)
             }
@@ -140,8 +154,8 @@ struct Earth: View {
             for offset in offsets {
                 let transform = CGAffineTransform(translationX: width / 2 + offset, y: y(0)).scaledBy(
                     x: dx, y: dy)
-                c.stroke(
-                    clock.art.borders.applying(transform), with: .color(.white.opacity(0.31)), lineWidth: 0.85)
+                let borders = peters ? clock.art.petersBorders : clock.art.borders
+                c.stroke(borders.applying(transform), with: .color(.white.opacity(0.31)), lineWidth: 0.85)
             }
         }
         let maiden = layers.contains(.maidenhead)
@@ -164,11 +178,13 @@ struct Earth: View {
                 let abc = Array("ABCDEFGHIJKLMNOPQR")
                 for i in 0..<18 {
                     for j in 0..<18 {
+                        let top = y(Double(j * 10 - 80)), bottom = y(Double(j * 10 - 90))
+                        guard bottom - top >= 20 else { continue }
                         let value = String(abc[i]) + String(abc[j])
                         c.draw(
                             Text(value).font(.system(size: 17, weight: .medium)).foregroundColor(
                                 .sea.opacity(0.56)),
-                            at: CGPoint(x: x(Double(i * 20 - 170)), y: y(Double(j * 10 - 85))))
+                            at: CGPoint(x: x(Double(i * 20 - 170)), y: (top + bottom) / 2))
                     }
                 }
             }

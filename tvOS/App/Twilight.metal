@@ -1,6 +1,12 @@
 #include <metal_stdlib>
 using namespace metal;
 
+// Sample the illuminated equirectangular map at the inverse Gall–Peters latitude.
+[[ stitchable ]] float2 gallPeters(float2 xy, float height) {
+    float latitude = asin(clamp(1.f - 2.f * xy.y / height, -1.f, 1.f));
+    return float2(xy.x, height * (0.5f - latitude / M_PI_F));
+}
+
 // Both NASA composites are equirectangular. Blend by solar elevation using
 // the same twilight curve as the canvas clock, in a single GPU pass.
 [[ stitchable ]] half4 twilight(float2 xy, half4 day, texture2d<half> night, float2 size, float2 sun, float line) {

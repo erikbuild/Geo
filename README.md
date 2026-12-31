@@ -26,6 +26,8 @@ GeoLine uses [CelesTrak amateur orbital elements](https://celestrak.org/NORAD/el
 
 The gold curve marks the geometric horizon of the Sun. Night lights fade in through twilight. The Sun and Moon disks mark the points directly below them. The upper scale shows local mean solar time by longitude, which can differ from the clock used by a city.
 
+To try an equal-area world map, turn on **Layers → Gall–Peters (experimental)**. It shows both poles and preserves the relative areas of countries. On wide screens the clocks move to the sides. Bearings, distances and satellite predictions stay the same. GeoLine remembers your choice on this device. Turn the switch off to return to the standard map.
+
 * **Layers → Follow the Sun** moves the world beneath the daylight pattern. Drag to shift the view and press **0** to recenter.
 * **Layers → Maidenhead grid** shows two-letter fields and, at higher zoom, four-character squares. Click any location for its six-character locator.
 * **Layers → Beacon schedule** highlights the scheduled NCDXF/IARU station on one of five frequencies. It follows the displayed UTC time. A scheduled slot does not confirm that a beacon is on the air or audible.
@@ -85,7 +87,8 @@ The iPhone app runs the bundled clock in WebKit. Rotate to landscape for a wider
 ![GeoLine on Apple TV with the gray line, satellites and six city clocks](docs/apple-tv.jpg)
 
 * Use the Siri Remote clickpad to move between **Satellites**, **Controls** and the six city clocks. Select a city for its local sunrise, sunset and antenna heading, or replace the clock with another city.
-* **Controls → Home station** accepts a city, Maidenhead grid or coordinates. **Map layers** includes the gray line, Maidenhead fields, Follow the Sun and the beacon schedule. **Keep display awake** is off by default.
+* **Controls → Home station** accepts a city, Maidenhead grid or coordinates. **Controls → Map layers** includes the optional **Gall–Peters (experimental)** projection, the gray line, Maidenhead fields, Follow the Sun and the beacon schedule.
+* GeoLine keeps the display awake by default while the TV app is active. Turn off **Controls → Keep display awake** to allow the usual screen saver. Leaving GeoLine restores normal idle behavior.
 * Select a satellite to follow it on the map. A chevron at the top or bottom of the map points to a satellite beyond the visible latitudes. **View peak** previews the current or next pass. **Go live** returns to the present.
 * **Play/Pause** starts or pauses time lapse. **Controls → Time travel** steps the clock by 15 minutes, one hour or one day. Use **Back** for the previous screen or **Return to map** to close the controls.
 

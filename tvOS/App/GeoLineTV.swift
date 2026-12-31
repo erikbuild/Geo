@@ -38,9 +38,16 @@ struct Dashboard: View {
             ZStack {
                 VStack(spacing: 0) {
                     Header(focus: $focus, clock: clock).frame(height: 134).focusSection()
-                    Ruler(frame: clock.frame, center: clock.center).frame(height: 48)
-                    Earth(clock: clock)
-                    Dials(clock: clock, focus: $focus).frame(height: 160).focusSection()
+                    if clock.settings.layers.contains(.peters) {
+                        HStack(spacing: 0) {
+                            Dials(clock: clock, focus: $focus, indices: 0..<3).focusSection()
+                            world.frame(width: Earth.petersWidth)
+                            Dials(clock: clock, focus: $focus, indices: 3..<6).focusSection()
+                        }
+                    } else {
+                        world
+                        Dials(clock: clock, focus: $focus).frame(height: 160).focusSection()
+                    }
                 }.frame(width: 1920, height: 1080)
                     .id(clock.panel != nil)
                     .disabled(clock.panel != nil)
@@ -70,15 +77,13 @@ struct Dashboard: View {
             }
         }
         .onPlayPauseCommand { clock.playPause() }
-        .onChange(of: phase, initial: true) { _, active in
-            UIApplication.shared.isIdleTimerDisabled = active == .active && clock.settings.keepAwake
-            if active == .active { clock.update() }
+        .onChange(of: phase == .active && clock.settings.keepAwake, initial: true) { _, awake in
+            UIApplication.shared.isIdleTimerDisabled = awake
         }
-        .onChange(of: clock.settings.keepAwake) { _, on in
-            UIApplication.shared.isIdleTimerDisabled = on && phase == .active
-        }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .task(id: phase) {
             guard phase == .active else { return }
+            clock.update()
             while !Task.isCancelled {
                 let now = Date.now.timeIntervalSince1970
                 try? await Task.sleep(for: .seconds(1.02 - (now - floor(now))))
@@ -91,6 +96,13 @@ struct Dashboard: View {
                 await clock.refreshElements()
                 try? await Task.sleep(for: .seconds(900))
             }
+        }
+    }
+
+    private var world: some View {
+        VStack(spacing: 0) {
+            Ruler(frame: clock.frame, center: clock.center).frame(height: 48)
+            Earth(clock: clock)
         }
     }
 }
@@ -184,17 +196,21 @@ struct Ruler: View {
 struct Dials: View {
     @ObservedObject var clock: Clock
     let focus: FocusState<String?>.Binding
+    var indices = 0..<6
     var body: some View {
-        HStack(spacing: 13) {
-            ForEach(0..<6, id: \.self) { i in
+        let side = indices.count == 3
+        let row = side ? AnyLayout(VStackLayout(spacing: 13)) : AnyLayout(HStackLayout(spacing: 13))
+        let face = side ? AnyLayout(VStackLayout(spacing: 18)) : AnyLayout(HStackLayout(spacing: 15))
+        row {
+            ForEach(indices, id: \.self) { i in
                 let p = clock.settings.dials[i]
                 let dial = clock.frame.clocks[i]
                 Button {
                     clock.push(.place(p, i))
                 } label: {
-                    HStack(spacing: 15) {
+                    face {
                         Analog(dial: dial, second: Int(clock.frame.utc.suffix(2)) ?? 0)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: side ? .center : .leading, spacing: 2) {
                             HStack(spacing: 9) {
                                 Text(p.name).font(.system(size: 22, weight: .medium))
                                 Image(systemName: dial.night ? "moon.fill" : "sun.max.fill").font(
@@ -208,13 +224,13 @@ struct Dials: View {
                         }
                         .lineLimit(1).minimumScaleFactor(0.72)
                     }
-                    .padding(.horizontal, 10).frame(maxWidth: .infinity).frame(height: 98)
+                    .padding(.horizontal, 10).frame(maxWidth: .infinity, maxHeight: side ? .infinity : 98)
                 }
-                .opacity(clock.panel == nil || i < 4 ? 1 : 0)
+                .opacity(clock.panel == nil || i < (side ? 3 : 4) ? 1 : 0)
                 .buttonStyle(Tile(idle: .clear)).accessibilityIdentifier("dial-\(i)").focused(
                     focus, equals: "dial-\(i)")
             }
-        }.padding(.horizontal, 74).padding(.bottom, 26)
+        }.padding(.horizontal, side ? 18 : 74).padding(.bottom, 26)
     }
 }
 

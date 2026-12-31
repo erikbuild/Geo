@@ -13,13 +13,10 @@ class Atlas {
     this.zoom = 1;
     this.offset = 0;
     this.north = 7;
+    this.peters = false;
     this.hits = [];
     this.ratio = 1;
-    this.borders = new Path2D();
-    for (const line of BORDERS) {
-      this.borders.moveTo(line[0] / 1000, -line[1] / 1000);
-      for (let i = 2; i < line.length; i += 2) this.borders.lineTo(line[i] / 1000, -line[i + 1] / 1000);
-    }
+    this.buildBorders();
     this.mask = document.createElement('canvas');
     this.haze = document.createElement('canvas');
     this.buildMask(0);
@@ -34,6 +31,7 @@ class Atlas {
     if (!w || !h) return;
     this.w = w;
     this.h = h;
+    this.ruler.style.width = this.peters ? w + 'px' : '';
     this.ratio = Math.min(window.devicePixelRatio || 1, 2.5, Math.sqrt(14745600 / (w * h)));
     for (const element of [this.canvas, this.ruler]) {
       element.width = Math.round(element.clientWidth * this.ratio);
@@ -46,8 +44,9 @@ class Atlas {
   update() {
     if (!this.state || !this.w) return;
     this.dx = (this.w * this.zoom) / 360;
-    this.dy = (this.h * this.zoom) / GeoLine.clamp((360 * this.h) / this.w, 138, 161);
-    const limit = 90 - this.h / this.dy / 2;
+    const span = this.peters ? 180 : GeoLine.clamp((360 * this.h) / this.w, 138, 161);
+    this.dy = (this.h * this.zoom) / span;
+    const limit = 90 - span / this.zoom / 2;
     this.north = GeoLine.clamp(this.north, -limit, limit);
     this.center = GeoLine.wrap(this.offset + (this.state.layers.follow ? this.state.sky.sun.lon : 0));
     // A WebKit window can load while occluded. It will not deliver animation
@@ -62,25 +61,52 @@ class Atlas {
 
   set(state) {
     this.state = state;
+    if (this.peters !== state.layers.peters) {
+      const latitude = this.latitude(this.north);
+      this.peters = state.layers.peters;
+      this.north = this.zoom === 1 ? (this.peters ? 0 : 7) : this.project(latitude);
+      this.buildBorders();
+      this.maskLat = Infinity;
+      this.resize();
+      return;
+    }
     this.update();
+  }
+
+  // Projected northing runs from -90 to 90 in both modes. Gall–Peters
+  // uses sin(latitude) and a full-world width/height ratio of π/2.
+  project(lat) {
+    return this.peters ? 90 * Math.sin(lat * GeoLine.rad) : lat;
+  }
+  latitude(north) {
+    const value = GeoLine.clamp(north, -90, 90);
+    return this.peters ? Math.asin(value / 90) / GeoLine.rad : value;
+  }
+  buildBorders() {
+    this.borders = new Path2D();
+    for (const line of BORDERS) {
+      this.borders.moveTo(line[0] / 1000, -this.project(line[1] / 1000));
+      for (let i = 2; i < line.length; i += 2)
+        this.borders.lineTo(line[i] / 1000, -this.project(line[i + 1] / 1000));
+    }
   }
 
   x(lon) {
     return this.w / 2 + GeoLine.wrap(lon - this.center) * this.dx;
   }
   y(lat) {
-    return this.h / 2 + (this.north - lat) * this.dy;
+    return this.h / 2 + (this.north - this.project(lat)) * this.dy;
   }
   at(x, y) {
     return {
-      lat: GeoLine.clamp(this.north + (this.h / 2 - y) / this.dy, -90, 90),
+      lat: this.latitude(this.north + (this.h / 2 - y) / this.dy),
       lon: GeoLine.wrap(this.center + (x - this.w / 2) / this.dx),
     };
   }
 
   reset() {
     this.offset = 0;
-    this.north = 7;
+    this.north = this.peters ? 0 : 7;
     this.zoom = 1;
     this.update();
   }
@@ -91,12 +117,12 @@ class Atlas {
     this.update();
     const next = this.at(x, y);
     this.offset = GeoLine.wrap(this.offset + old.lon - next.lon);
-    this.north += old.lat - next.lat;
+    this.north += this.project(old.lat) - this.project(next.lat);
     this.update();
   }
 
   focus(p) {
-    this.north = p.lat;
+    this.north = this.project(p.lat);
     this.offset = GeoLine.wrap(p.lon - (this.state.layers.follow ? this.state.sky.sun.lon : 0));
     this.update();
   }
@@ -126,7 +152,7 @@ class Atlas {
       Math.cos(2 * Math.PI * ((x + 0.5) / width - 0.5))
     );
     for (let y = 0; y < height; y++) {
-      const phi = Math.PI * (0.5 - (y + 0.5) / height);
+      const phi = this.latitude(90 - (180 * (y + 0.5)) / height) * GeoLine.rad;
       const a = 2048 + 2048 * Math.sin(phi) * sin,
         b = 2048 * Math.cos(phi) * cos;
       for (let x = 0; x < width; x++) {
@@ -165,8 +191,27 @@ class Atlas {
     this.copies(lon, (left, size) => {
       const x = pixel(left),
         right = pixel(left + size);
-      this.ctx.drawImage(image, x, this.y(90), right - x, this.dy * 180);
+      if (this.peters && (image === this.images.day || image === this.images.night)) {
+        // Resample visible latitude strips directly from the source. Common
+        // device-pixel boundaries avoid seams and a second pair of 6K textures.
+        let top = 0, source = this.sourceRow(image, 0);
+        for (let lat = 89; lat >= -90; lat--) {
+          const bottom = Math.min(pixel(this.y(lat)), pixel(this.h));
+          if (bottom <= top) continue;
+          const next = this.sourceRow(image, bottom);
+          this.ctx.drawImage(image, 0, source, image.width, next - source, x, top, right - x, bottom - top);
+          if (bottom >= pixel(this.h)) break;
+          top = bottom;
+          source = next;
+        }
+      } else {
+        this.ctx.drawImage(image, x, this.y(90), right - x, this.dy * 180);
+      }
     });
+  }
+
+  sourceRow(image, y) {
+    return image.height * (0.5 - this.latitude(this.north + (this.h / 2 - y) / this.dy) / 180);
   }
 
   earth(sun, layers) {
@@ -275,7 +320,9 @@ class Atlas {
       c.font = '500 ' + GeoLine.clamp(this.dx * (fine ? 0.4 : 2.4), 9, 15) + 'px Inter';
       c.fillStyle = '#d3e7ff97';
       for (let lat = -90 + stepY / 2; lat < 90; lat += stepY) {
-        const y = this.y(lat);
+        const top = this.y(lat + stepY / 2), bottom = this.y(lat - stepY / 2);
+        if (this.peters && bottom - top < 15) continue;
+        const y = (top + bottom) / 2;
         if (y < 0 || y > this.h) continue;
         for (let lon = -180 + stepX / 2; lon < 180; lon += stepX) {
           const x = this.x(lon);
@@ -289,9 +336,11 @@ class Atlas {
       c.fillStyle = '#b8cde2ca';
       c.shadowColor = '#061222';
       c.shadowBlur = 4;
+      let last = Infinity;
       for (let lat = -75; lat <= 75; lat += fine ? 5 : 15) {
         const y = this.y(lat);
-        if (y < 18 || y > this.h - 15) continue;
+        if (y < 18 || y > this.h - 15 || (this.peters && last - y < 18)) continue;
+        last = y;
         c.fillText(Math.abs(lat) + '°' + (lat > 0 ? 'N' : lat < 0 ? 'S' : ''), 9, y - 9);
       }
     }
@@ -635,7 +684,7 @@ class Atlas {
     if (layers.sun) this.body(sky.sun);
     if (selected) this.label(selected, 'target');
     const overlaps = (a, b) =>
-      b && Math.hypot(GeoLine.wrap(a.lon - b.lon) * this.dx, (a.lat - b.lat) * this.dy) < 18;
+      b && Math.hypot(GeoLine.wrap(a.lon - b.lon) * this.dx, this.y(a.lat) - this.y(b.lat)) < 18;
     if (beacon && !overlaps(beacon, selected)) this.label(beacon, 'beacon');
     if (layers.home && !overlaps(home, selected) && !overlaps(home, beacon)) this.label(home, 'home');
     if (satellites.length) this.satellites(satellites, tracked);
